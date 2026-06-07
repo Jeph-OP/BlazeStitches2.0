@@ -1,8 +1,8 @@
-# Alcanside Minimal — Shopify OS 2.0 Theme
+# Minimal — Shopify OS 2.0 Theme
 
-A clean, black-and-white Shopify Online Store 2.0 theme inspired by alcanside.com. Every
-section is JSON-template driven with full schemas, so everything is editable in the
-Shopify theme editor.
+A clean, black-and-white Shopify Online Store 2.0 theme with a modern, minimal
+fashion/accessories aesthetic. Every section is JSON-template driven with full schemas,
+so everything is editable in the Shopify theme editor.
 
 ## Features
 

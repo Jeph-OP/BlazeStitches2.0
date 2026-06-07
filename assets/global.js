@@ -1,5 +1,5 @@
 /* =========================================================
-   Alcanside Minimal — global behaviors
+   Minimal — global behaviors
    ========================================================= */
 (function () {
   'use strict';

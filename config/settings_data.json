@@ -13,7 +13,7 @@
     "button_radius": "0px"
   },
   "presets": {
-    "Alcanside Minimal": {
+    "Minimal": {
       "color_primary": "#000000",
       "color_secondary": "#ffffff",
       "color_border": "#e5e5e5",
