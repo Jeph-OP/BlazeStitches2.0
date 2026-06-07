@@ -4,6 +4,37 @@
 (function () {
   'use strict';
 
+  /* ---------- Money formatting (respects the store's money_format) ---------- */
+  function formatMoney(cents, format) {
+    if (typeof cents === 'string') cents = cents.replace('.', '');
+    format = format || '${{amount}}';
+    var placeholder = /\{\{\s*(\w+)\s*\}\}/;
+    function fmt(number, precision, thousands, decimal) {
+      precision = (precision == null) ? 2 : precision;
+      thousands = thousands || ',';
+      decimal = decimal || '.';
+      if (isNaN(number) || number == null) return '0';
+      number = (number / 100).toFixed(precision);
+      var parts = number.split('.');
+      var dollars = parts[0].replace(/(\d)(?=(\d\d\d)+(?!\d))/g, '$1' + thousands);
+      var rest = parts[1] ? decimal + parts[1] : '';
+      return dollars + rest;
+    }
+    var match = format.match(placeholder);
+    var token = match ? match[1] : 'amount';
+    var value;
+    switch (token) {
+      case 'amount_no_decimals': value = fmt(cents, 0); break;
+      case 'amount_with_comma_separator': value = fmt(cents, 2, '.', ','); break;
+      case 'amount_no_decimals_with_comma_separator': value = fmt(cents, 0, '.', ','); break;
+      case 'amount_with_space_separator': value = fmt(cents, 2, ' ', '.'); break;
+      case 'amount_no_decimals_with_space_separator': value = fmt(cents, 0, ' ', ''); break;
+      case 'amount_with_apostrophe_separator': value = fmt(cents, 2, "'", '.'); break;
+      default: value = fmt(cents, 2);
+    }
+    return format.replace(placeholder, value);
+  }
+
   /* ---------- Announcement bar rotation ---------- */
   function initAnnouncementBar() {
     document.querySelectorAll('[data-announcement-bar]').forEach(function (bar) {
@@ -110,14 +141,61 @@
   function initQuantity() {
     document.querySelectorAll('[data-quantity]').forEach(function (wrap) {
       var input = wrap.querySelector('input');
+      if (!input) return;
+      var plusBtn = wrap.querySelector('[data-quantity-change="1"]');
+      var scope = wrap.closest('.variant-group, .cart-item');
+      var errEl = scope ? scope.querySelector('[data-quantity-error]') : null;
+
+      function getMax() {
+        var m = parseInt(input.getAttribute('data-max'), 10);
+        return (!isNaN(m) && m >= 0) ? m : null;
+      }
+      function getMin() {
+        var n = parseInt(input.getAttribute('min'), 10);
+        return isNaN(n) ? 1 : n;
+      }
+
+      // clamp = true clamps the value to the stock max (used on user input / variant change).
+      // On initial load we only validate/warn so we never silently change a server-set cart quantity.
+      function enforce(clamp) {
+        var max = getMax();
+        var min = getMin();
+        var val = parseInt(input.value, 10);
+        if (isNaN(val)) val = min;
+        if (clamp) {
+          if (max !== null && val > max) val = max;
+          if (val < min) val = min;
+          input.value = val;
+        }
+        var atOrOverMax = max !== null && val >= max;
+        if (plusBtn) plusBtn.disabled = atOrOverMax;
+        if (errEl) {
+          if (atOrOverMax && max > 0) {
+            errEl.textContent = 'Only ' + max + ' left in stock';
+            errEl.hidden = false;
+          } else {
+            errEl.textContent = '';
+            errEl.hidden = true;
+          }
+        }
+      }
+
+      // Exposed so variant selection can re-clamp when stock limits change.
+      wrap._enforce = function () { enforce(true); };
+
       wrap.querySelectorAll('[data-quantity-change]').forEach(function (btn) {
         btn.addEventListener('click', function () {
+          if (btn.disabled) return;
           var step = parseInt(btn.getAttribute('data-quantity-change'), 10);
-          var val = parseInt(input.value, 10) || 1;
-          input.value = Math.max(1, val + step);
+          var val = parseInt(input.value, 10) || getMin();
+          input.value = val + step;
+          enforce(true);
           input.dispatchEvent(new Event('change', { bubbles: true }));
         });
       });
+      input.addEventListener('change', function () { enforce(true); });
+
+      enforce(false);
     });
   }
 
@@ -136,6 +214,15 @@
       var addBtnText = addBtn ? addBtn.querySelector('[data-add-text]') : null;
       var stickyPrice = document.querySelector('[data-sticky-price]');
       var gallery = document.querySelector('[data-product-gallery]');
+      var qtyInput = form.querySelector('input[name="quantity"]');
+
+      function variantMax(v) {
+        // Limit only applies when inventory is tracked AND backorders are denied.
+        if (v && v.inventory_management && v.inventory_policy === 'deny') {
+          return Math.max(0, v.inventory_quantity);
+        }
+        return null;
+      }
 
       function selectedOptions() {
         var opts = {};
@@ -191,6 +278,15 @@
           }
         }
 
+        // Apply the variant's stock limit to the quantity stepper
+        if (qtyInput) {
+          var max = variantMax(variant);
+          if (max === null) { qtyInput.removeAttribute('data-max'); }
+          else { qtyInput.setAttribute('data-max', max); }
+          var qtyWrap = qtyInput.closest('[data-quantity]');
+          if (qtyWrap && qtyWrap._enforce) qtyWrap._enforce();
+        }
+
         // Sync gallery image to variant featured media
         if (variant.featured_media_id && gallery && gallery._galleryActivate) {
           gallery._galleryActivate(String(variant.featured_media_id));
@@ -209,6 +305,71 @@
       });
 
       update();
+    });
+  }
+
+  /* ---------- Cart page: live (AJAX) quantity + totals ---------- */
+  function initCartAjax() {
+    var form = document.querySelector('[data-cart-form]');
+    if (!form || typeof window.fetch !== 'function') return;
+    var moneyFormat = form.getAttribute('data-money-format') || '${{amount}}';
+    var subtotalEl = document.querySelector('[data-cart-subtotal]');
+    var changeUrl = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root ? window.Shopify.routes.root : '/') + 'cart/change.js';
+
+    function updateCartCount(count) {
+      var bubble = document.querySelector('.cart-count-bubble');
+      if (!bubble) return;
+      var span = bubble.querySelector('span');
+      if (count > 0) {
+        if (!span) { span = document.createElement('span'); bubble.appendChild(span); }
+        span.textContent = count;
+      } else if (span) {
+        span.remove();
+      }
+    }
+
+    function changeLine(line, qty) {
+      fetch(changeUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ line: line, quantity: qty })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (cart) {
+          // Removing a line reindexes the cart — reload to keep the DOM in sync.
+          if (qty === 0) { window.location.reload(); return; }
+          if (subtotalEl) subtotalEl.innerHTML = formatMoney(cart.total_price, moneyFormat);
+          var item = cart.items[line - 1];
+          if (item) {
+            document.querySelectorAll('[data-line-price="' + line + '"]').forEach(function (el) {
+              el.innerHTML = formatMoney(item.final_line_price, moneyFormat);
+            });
+          }
+          updateCartCount(cart.item_count);
+        })
+        .catch(function () { /* network issue — the manual "Update cart" button still works */ });
+    }
+
+    form.querySelectorAll('input[data-cart-line]').forEach(function (input) {
+      var timer = null;
+      input.addEventListener('change', function () {
+        var line = parseInt(input.getAttribute('data-cart-line'), 10);
+        var qty = parseInt(input.value, 10);
+        if (isNaN(qty) || qty < 0) qty = 0;
+        clearTimeout(timer);
+        timer = setTimeout(function () { changeLine(line, qty); }, 250);
+      });
+    });
+  }
+
+  /* ---------- Product cards: tap to reveal quick-add on touch ---------- */
+  function initProductCardTap() {
+    document.querySelectorAll('.product-card').forEach(function (card) {
+      card.addEventListener('click', function (e) {
+        // Links and buttons keep their normal behavior; tapping elsewhere reveals the CTA.
+        if (e.target.closest('a, button')) return;
+        card.classList.toggle('is-active');
+      });
     });
   }
 
@@ -406,6 +567,8 @@
     initStickyAtc();
     initSlideshows();
     initCarousels();
+    initCartAjax();
+    initProductCardTap();
   }
 
   if (document.readyState === 'loading') {

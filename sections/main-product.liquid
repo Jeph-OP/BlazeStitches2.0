@@ -139,6 +139,9 @@
                           "price": {{ variant.price }},
                           "price_formatted": {{ variant.price | money | json }},
                           "available": {{ variant.available }},
+                          "inventory_management": {{ variant.inventory_management | json }},
+                          "inventory_policy": {{ variant.inventory_policy | json }},
+                          "inventory_quantity": {{ variant.inventory_quantity | default: 0 }},
                           "featured_media_id": {% if variant.featured_media %}{{ variant.featured_media.id }}{% else %}null{% endif %}
                         }{%- unless forloop.last -%},{%- endunless -%}
                       {%- endfor -%}
@@ -154,6 +157,7 @@
                     <input type="number" name="quantity" value="1" min="1" aria-label="Quantity">
                     <button type="button" data-quantity-change="1" aria-label="Increase quantity">+</button>
                   </div>
+                  <p class="quantity-error" data-quantity-error role="alert" hidden></p>
                 </div>
 
               {%- when 'buy_buttons' -%}

@@ -29,22 +29,6 @@
         {% render 'placeholder' %}
       {%- endif -%}
     </a>
-
-    {%- comment -%} Slide-up quick add {%- endcomment -%}
-    <div class="product-card__overlay">
-      {%- if product.available -%}
-        {%- if product.has_only_default_variant -%}
-          <form action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data" class="product-card__quickadd">
-            <input type="hidden" name="id" value="{{ first_variant.id }}">
-            <button type="submit" class="btn btn--full product-card__quickadd-btn">{{ 'products.product.add_to_cart' | t }}</button>
-          </form>
-        {%- else -%}
-          <a href="{{ product.url }}" class="btn btn--full product-card__quickadd-btn">{{ 'products.product.choose_options' | t }}</a>
-        {%- endif -%}
-      {%- else -%}
-        <a href="{{ product.url }}" class="btn btn--full product-card__quickadd-btn" aria-disabled="true">{{ 'products.product.sold_out' | t }}</a>
-      {%- endif -%}
-    </div>
   </div>
 
   <div class="product-card__info">
@@ -69,6 +53,22 @@
           {%- endfor -%}
         </div>
       {%- endif -%}
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} Quick-add CTA — below the info, never overlapping the image. Revealed on hover (desktop) or tap (mobile). {%- endcomment -%}
+  <div class="product-card__cta">
+    {%- if product.available -%}
+      {%- if product.has_only_default_variant -%}
+        <form action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data" class="product-card__quickadd">
+          <input type="hidden" name="id" value="{{ first_variant.id }}">
+          <button type="submit" class="btn btn--outline btn--full product-card__cta-btn">{{ 'products.product.add_to_cart' | t }}</button>
+        </form>
+      {%- else -%}
+        <a href="{{ product.url }}" class="btn btn--outline btn--full product-card__cta-btn">{{ 'products.product.choose_options' | t }}</a>
+      {%- endif -%}
+    {%- else -%}
+      <a href="{{ product.url }}" class="btn btn--outline btn--full product-card__cta-btn" aria-disabled="true">{{ 'products.product.sold_out' | t }}</a>
     {%- endif -%}
   </div>
 </div>

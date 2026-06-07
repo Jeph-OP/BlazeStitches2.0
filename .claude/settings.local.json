@@ -16,8 +16,10 @@
       "Bash(grep -rn '\\\\$[0-9]' sections snippets templates)",
       "Bash(grep -n \"formatMoney\\\\|'\\\\$'\\\\|\\\\\"\\\\\\\\\\\\$\\\\\"\\\\|toFixed\" assets/global.js)",
       "Bash(grep -rn \"'\\\\$'\\\\|formatMoney\\\\|\\\\$[0-9]\" assets/global.js sections snippets)",
+      "Bash(grep -rniE \"alcan[ -]?side|alcan\" .)",
       "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('config/settings_schema.json','utf8'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('config/settings_data.json','utf8'\\)\\); console.log\\('config JSON valid'\\)\")",
-      "Bash(node -e \"const s=JSON.parse\\(require\\('fs'\\).readFileSync\\('config/settings_schema.json','utf8'\\)\\); console.log\\('theme_name:', s[0].theme_name\\); const d=JSON.parse\\(require\\('fs'\\).readFileSync\\('config/settings_data.json','utf8'\\)\\); console.log\\('preset keys:', Object.keys\\(d.presets\\)\\);\")"
+      "Bash(node -e \"const s=JSON.parse\\(require\\('fs'\\).readFileSync\\('config/settings_schema.json','utf8'\\)\\); console.log\\('theme_name:', s[0].theme_name\\); const d=JSON.parse\\(require\\('fs'\\).readFileSync\\('config/settings_data.json','utf8'\\)\\); console.log\\('preset keys:', Object.keys\\(d.presets\\)\\);\")",
+      "Bash(curl -s -o ./_c.html -w \"%{http_code}\" --max-time 30 \"http://127.0.0.1:9292/cart\")"
     ]
   }
 }
