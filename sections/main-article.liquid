@@ -1,0 +1,35 @@
+{%- comment -%} Blog article {%- endcomment -%}
+<article class="article section-spacing">
+  <div class="page-width" style="max-width: 760px;">
+    <div class="section-heading">
+      <p class="section-heading__subtitle">{{ article.published_at | date: '%B %d, %Y' }}{% if article.author != blank %} · {{ article.author }}{% endif %}</p>
+      <h1 class="section-heading__title">{{ article.title }}</h1>
+    </div>
+    {%- if article.image -%}
+      <img src="{{ article.image | image_url: width: 1200 }}" alt="{{ article.title | escape }}" width="{{ article.image.width }}" height="{{ article.image.height }}" style="margin-bottom:2rem;">
+    {%- endif -%}
+    <div class="rte">{{ article.content }}</div>
+
+    {%- if blog.comments_enabled? -%}
+      <div style="margin-top:3rem;">
+        {%- if article.comments_count > 0 -%}
+          <h3>{{ article.comments_count }} comments</h3>
+          {%- for comment in article.comments -%}
+            <div style="border-top:1px solid var(--color-border); padding:1rem 0;">
+              <strong>{{ comment.author }}</strong>
+              <div class="rte">{{ comment.content }}</div>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "Article",
+  "tag": "section",
+  "settings": []
+}
+{% endschema %}

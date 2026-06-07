@@ -1,0 +1,20 @@
+{
+  "sections": {
+    "policy": {
+      "type": "policy",
+      "blocks": {
+        "eligibility": { "type": "section", "settings": { "heading": "Return Eligibility", "body": "<p>Items may be returned within 30 days of delivery. Products must be unworn, unwashed, and in their original condition with tags attached.</p>" } },
+        "how": { "type": "section", "settings": { "heading": "How to Return", "body": "<p>Email us at the address on our contact page with your order number to start a return. We'll send instructions and a return address.</p>" } },
+        "timeline": { "type": "section", "settings": { "heading": "Refund Timeline", "body": "<p>Once we receive and inspect your return, refunds are issued to your original payment method within 5–10 business days.</p>" } },
+        "exchanges": { "type": "section", "settings": { "heading": "Exchanges", "body": "<p>Need a different size or color? Start a return and place a new order, or contact us and we'll help arrange an exchange.</p>" } },
+        "nonreturnable": { "type": "section", "settings": { "heading": "Non-Returnable Items", "body": "<p>Final sale items, gift cards, and intimate products cannot be returned unless faulty.</p>" } }
+      },
+      "block_order": ["eligibility", "how", "timeline", "exchanges", "nonreturnable"],
+      "settings": {
+        "heading": "Refund Policy",
+        "intro": "<p>We want you to love your purchase. If something isn't right, here's how returns and refunds work.</p>"
+      }
+    }
+  },
+  "order": ["policy"]
+}

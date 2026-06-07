@@ -1,0 +1,18 @@
+{
+  "sections": {
+    "contact": {
+      "type": "main-contact",
+      "settings": {
+        "heading": "Get in touch",
+        "subheading": "We'd love to hear from you",
+        "button_label": "Send message",
+        "email": "hello@blazestitches.com",
+        "phone": "+234 800 000 0000",
+        "address": "123 Example Street\nLagos, Nigeria",
+        "hours": "Mon–Fri: 9am – 6pm\nSat: 10am – 4pm\nSun: Closed",
+        "show_map": true
+      }
+    }
+  },
+  "order": ["contact"]
+}

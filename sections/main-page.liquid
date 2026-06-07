@@ -1,0 +1,15 @@
+{%- comment -%} Static page {%- endcomment -%}
+<div class="page section-spacing">
+  <div class="page-width" style="max-width: 800px;">
+    <div class="section-heading"><h1 class="section-heading__title">{{ page.title }}</h1></div>
+    <div class="rte">{{ page.content }}</div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Page",
+  "tag": "section",
+  "settings": []
+}
+{% endschema %}

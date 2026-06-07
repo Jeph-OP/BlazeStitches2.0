@@ -1,0 +1,54 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "blocks": {
+        "slide1": { "type": "slide", "settings": { "subheading": "New collection", "heading": "Modern essentials", "text": "<p>Timeless pieces designed to last.</p>", "button_label": "Shop now", "button_link": "/collections/all", "overlay_opacity": 40, "alignment": "center" } },
+        "slide2": { "type": "slide", "settings": { "subheading": "Just dropped", "heading": "The new season", "text": "<p>Fresh arrivals, ready to wear.</p>", "button_label": "Shop now", "button_link": "/collections/all", "overlay_opacity": 40, "alignment": "center" } },
+        "slide3": { "type": "slide", "settings": { "subheading": "Crafted to last", "heading": "Everyday luxury", "text": "<p>Considered design for daily life.</p>", "button_label": "Explore", "button_link": "/collections/all", "overlay_opacity": 40, "alignment": "center" } },
+        "slide4": { "type": "slide", "settings": { "subheading": "Limited release", "heading": "Signature pieces", "text": "<p>Our most-loved styles.</p>", "button_label": "Discover", "button_link": "/collections/all", "overlay_opacity": 40, "alignment": "center" } },
+        "slide5": { "type": "slide", "settings": { "subheading": "Free shipping over ₦75,000", "heading": "Designed for you", "text": "<p>Shop the full collection.</p>", "button_label": "Shop all", "button_link": "/collections/all", "overlay_opacity": 40, "alignment": "center" } }
+      },
+      "block_order": ["slide1", "slide2", "slide3", "slide4", "slide5"],
+      "settings": {
+        "height": "full",
+        "autoplay_speed": 5
+      }
+    },
+    "features": {
+      "type": "features-row",
+      "blocks": {
+        "f1": { "type": "feature", "settings": { "icon": "quality", "title": "Premium Quality" } },
+        "f2": { "type": "feature", "settings": { "icon": "shipping", "title": "Free Shipping over ₦75,000" } },
+        "f3": { "type": "feature", "settings": { "icon": "returns", "title": "30 Day Returns" } },
+        "f4": { "type": "feature", "settings": { "icon": "secure", "title": "Secure Checkout" } }
+      },
+      "block_order": ["f1", "f2", "f3", "f4"],
+      "settings": { "show_borders": true }
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "frontpage",
+        "title": "Featured products",
+        "subtitle": "Our most-loved pieces",
+        "products_count": 8,
+        "columns": 4,
+        "autoplay_speed": 3,
+        "show_swatches": true,
+        "show_view_all": true,
+        "view_all_label": "View all"
+      }
+    },
+    "ugc": {
+      "type": "ugc-social-proof",
+      "settings": {
+        "title": "#WearItWell",
+        "subtitle": "Tag us to be featured",
+        "columns": 5,
+        "button_label": "Follow us on Instagram"
+      }
+    }
+  },
+  "order": ["hero", "features", "featured", "ugc"]
+}

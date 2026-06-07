@@ -1,0 +1,64 @@
+{%- comment -%} Mission / values — icon blocks {%- endcomment -%}
+<div class="values section-spacing">
+  <div class="page-width">
+    {%- if section.settings.title != blank or section.settings.subtitle != blank -%}
+      <div class="section-heading">
+        {%- if section.settings.title != blank -%}<h2 class="section-heading__title">{{ section.settings.title }}</h2>{%- endif -%}
+        {%- if section.settings.subtitle != blank -%}<p class="section-heading__subtitle">{{ section.settings.subtitle }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="values__grid">
+      {%- for block in section.blocks -%}
+        <div class="value-item" {{ block.shopify_attributes }}>
+          <span class="value-item__icon">{% render 'icon', name: block.settings.icon %}</span>
+          {%- if block.settings.heading != blank -%}<h3 class="value-item__title">{{ block.settings.heading }}</h3>{%- endif -%}
+          {%- if block.settings.description != blank -%}<p class="value-item__desc">{{ block.settings.description }}</p>{%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Mission & values",
+  "tag": "section",
+  "class": "section-values",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "What we stand for" },
+    { "type": "text", "id": "subtitle", "label": "Subheading", "default": "Our values guide everything we make" }
+  ],
+  "blocks": [
+    {
+      "type": "value",
+      "name": "Value",
+      "settings": [
+        {
+          "type": "select", "id": "icon", "label": "Icon", "default": "quality",
+          "options": [
+            { "value": "quality", "label": "Quality / award" },
+            { "value": "secure", "label": "Trust / secure" },
+            { "value": "shipping", "label": "Shipping" },
+            { "value": "returns", "label": "Returns" },
+            { "value": "support", "label": "Support" }
+          ]
+        },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Premium quality" },
+        { "type": "textarea", "id": "description", "label": "Description", "default": "Every piece is made from carefully selected materials, built to last." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Mission & values",
+      "blocks": [
+        { "type": "value", "settings": { "icon": "quality", "heading": "Premium quality" } },
+        { "type": "value", "settings": { "icon": "secure", "heading": "Made to be trusted", "description": "Honest materials and fair pricing, always." } },
+        { "type": "value", "settings": { "icon": "support", "heading": "Here for you", "description": "Friendly support whenever you need it." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

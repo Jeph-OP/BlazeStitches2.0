@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ shop.name }} Gift card</title>
+    {% render 'css-variables' %}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+  </head>
+  <body class="template-gift-card">
+    <div class="section-spacing" style="text-align:center;">
+      <div class="page-width" style="max-width:520px;">
+        <h1 style="letter-spacing:0.12em; text-transform:uppercase;">{{ shop.name }}</h1>
+        <h2>Your gift card</h2>
+        <p style="font-size:2rem; margin:1rem 0;">{{ gift_card.balance | money }}</p>
+
+        <div style="border:1px dashed var(--color-border); padding:1rem; letter-spacing:0.15em; font-size:1.1rem; margin:1.5rem 0;">
+          {{ gift_card.code | format_code }}
+        </div>
+
+        {%- if gift_card.enabled == false or gift_card.expired -%}
+          <p style="color:#c0392b;">This gift card has expired.</p>
+        {%- endif -%}
+
+        <a href="{{ shop.url }}" class="btn">Shop now</a>
+      </div>
+    </div>
+  </body>
+</html>

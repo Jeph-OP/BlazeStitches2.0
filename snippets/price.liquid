@@ -1,0 +1,31 @@
+{%- comment -%}
+  Renders a product / variant price block.
+  Accepts: product (object) or variant (object)
+{%- endcomment -%}
+{%- liquid
+  if variant
+    assign target = variant
+  else
+    assign target = product
+  endif
+
+  assign on_sale = false
+  if target.compare_at_price > target.price
+    assign on_sale = true
+  endif
+
+  assign show_from = false
+  if product and product.price_varies
+    assign show_from = true
+  endif
+-%}
+<div class="price {% if on_sale %}price--on-sale{% endif %}">
+  {%- if on_sale -%}
+    <span class="price__regular">{{ target.compare_at_price | money }}</span>
+    <span class="price__sale">{{ target.price | money }}</span>
+  {%- elsif show_from -%}
+    {{ 'products.product.from_price_html' | t: price: product.price | money }}
+  {%- else -%}
+    <span class="price__regular">{{ target.price | money }}</span>
+  {%- endif -%}
+</div>

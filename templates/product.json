@@ -1,0 +1,59 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "vendor": { "type": "vendor", "settings": {} },
+        "title": { "type": "title", "settings": {} },
+        "rating": { "type": "rating", "settings": { "rating_text": "4.9 (218 reviews)" } },
+        "price": { "type": "price", "settings": {} },
+        "variant_picker": { "type": "variant_picker", "settings": {} },
+        "quantity": { "type": "quantity", "settings": {} },
+        "buy_buttons": { "type": "buy_buttons", "settings": { "show_dynamic_checkout": true } },
+        "trust_badges": {
+          "type": "trust_badges",
+          "settings": {
+            "badge_1": "Free shipping over ₦75,000", "badge_1_icon": "shipping",
+            "badge_2": "30-day returns", "badge_2_icon": "returns",
+            "badge_3": "Secure checkout", "badge_3_icon": "secure"
+          }
+        },
+        "payment_icons": { "type": "payment_icons", "settings": { "label": "Guaranteed safe checkout" } },
+        "accordion": {
+          "type": "accordion",
+          "settings": {
+            "open_first": true,
+            "tab_1_title": "Description",
+            "tab_1_use_description": true,
+            "tab_2_title": "Specifications",
+            "tab_2_content": "<p>Material: 100% organic cotton<br>Fit: Regular<br>Care: Machine wash cold</p>",
+            "tab_3_title": "FAQ",
+            "tab_3_content": "<p><strong>How do I find my size?</strong><br>See our size guide for detailed measurements.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "vendor",
+        "title",
+        "rating",
+        "price",
+        "variant_picker",
+        "quantity",
+        "buy_buttons",
+        "trust_badges",
+        "payment_icons",
+        "accordion"
+      ],
+      "settings": {}
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {
+        "title": "You may also like",
+        "products_count": 4,
+        "columns": 4
+      }
+    }
+  },
+  "order": ["main", "related"]
+}

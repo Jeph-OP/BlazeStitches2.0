@@ -1,0 +1,30 @@
+{
+  "sections": {
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "cat_orders": { "type": "category", "settings": { "heading": "Orders" } },
+        "q_order_1": { "type": "question", "settings": { "question": "How do I place an order?", "answer": "<p>Add items to your cart and proceed to checkout. You'll receive an email confirmation once your order is placed.</p>" } },
+        "q_order_2": { "type": "question", "settings": { "question": "Can I change or cancel my order?", "answer": "<p>Contact us within 12 hours of ordering and we'll do our best to help before it ships.</p>" } },
+        "cat_shipping": { "type": "category", "settings": { "heading": "Shipping" } },
+        "q_ship_1": { "type": "question", "settings": { "question": "How long does delivery take?", "answer": "<p>Domestic orders arrive in 2–5 business days. International times vary by destination.</p>" } },
+        "q_ship_2": { "type": "question", "settings": { "question": "Do you offer free shipping?", "answer": "<p>Yes — free shipping on all orders over ₦75,000.</p>" } },
+        "cat_returns": { "type": "category", "settings": { "heading": "Returns" } },
+        "q_ret_1": { "type": "question", "settings": { "question": "What is your return policy?", "answer": "<p>Returns are accepted within 30 days of delivery on unworn items.</p>" } },
+        "cat_products": { "type": "category", "settings": { "heading": "Products" } },
+        "q_prod_1": { "type": "question", "settings": { "question": "How do I find my size?", "answer": "<p>Check the size guide on each product page for detailed measurements.</p>" } }
+      },
+      "block_order": [
+        "cat_orders", "q_order_1", "q_order_2",
+        "cat_shipping", "q_ship_1", "q_ship_2",
+        "cat_returns", "q_ret_1",
+        "cat_products", "q_prod_1"
+      ],
+      "settings": {
+        "heading": "Frequently asked questions",
+        "subheading": "Everything you need to know"
+      }
+    }
+  },
+  "order": ["faq"]
+}

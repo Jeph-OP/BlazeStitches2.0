@@ -1,0 +1,114 @@
+{%- comment -%} Instagram photo grid — manual images until a real Instagram feed is connected {%- endcomment -%}
+{%- liquid
+  assign image_count = 0
+  for i in (1..8)
+    assign key = 'image_' | append: i
+    if section.settings[key] != blank
+      assign image_count = image_count | plus: 1
+    endif
+  endfor
+-%}
+
+{%- if image_count > 0 -%}
+  <div class="ugc section-spacing" style="--ugc-cols: {{ section.settings.columns }};">
+    <div class="page-width">
+      {%- if section.settings.title != blank or section.settings.subtitle != blank -%}
+        <div class="section-heading">
+          {%- if section.settings.title != blank -%}<h2 class="section-heading__title">{{ section.settings.title }}</h2>{%- endif -%}
+          {%- if section.settings.subtitle != blank -%}<p class="section-heading__subtitle">{{ section.settings.subtitle }}</p>{%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="ugc__grid">
+        {%- for i in (1..8) -%}
+          {%- liquid
+            assign img_key = 'image_' | append: i
+            assign link_key = 'link_' | append: i
+            assign img = section.settings[img_key]
+            assign lnk = section.settings[link_key]
+          -%}
+          {%- if img != blank -%}
+            {%- if lnk != blank -%}
+              <a href="{{ lnk }}" class="ugc__cell"{% if section.settings.open_new_tab %} target="_blank" rel="noopener"{% endif %}>
+            {%- else -%}
+              <div class="ugc__cell">
+            {%- endif -%}
+                <img src="{{ img | image_url: width: 600 }}"
+                     srcset="{{ img | image_url: width: 300 }} 300w, {{ img | image_url: width: 600 }} 600w"
+                     sizes="(max-width: 749px) 50vw, 20vw"
+                     alt="{{ img.alt | escape | default: 'Instagram photo' }}"
+                     width="{{ img.width }}" height="{{ img.height }}" loading="lazy">
+                <span class="ugc__cell-overlay">{% render 'icon', name: 'instagram' %}</span>
+            {%- if lnk != blank -%}</a>{%- else -%}</div>{%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.button_label != blank -%}
+        <div style="text-align:center; margin-top:2.5rem;">
+          <a href="{{ section.settings.button_link }}" class="btn btn--outline"{% if section.settings.open_new_tab %} target="_blank" rel="noopener"{% endif %}>{{ section.settings.button_label }}</a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+{%- elsif request.design_mode -%}
+  {%- comment -%} Shown only in the theme editor preview, never on the live storefront {%- endcomment -%}
+  <div class="ugc section-spacing">
+    <div class="page-width">
+      <div class="ugc__placeholder">
+        <span class="ugc__placeholder-icon">{% render 'icon', name: 'instagram' %}</span>
+        <p class="ugc__placeholder-title">Connect your Instagram to display photos here</p>
+        <p class="ugc__placeholder-hint">Or upload up to 8 images in this section's settings to show them right away.</p>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Instagram",
+  "tag": "section",
+  "class": "section-ugc",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "#WearItWell" },
+    { "type": "text", "id": "subtitle", "label": "Subheading", "default": "Tag us to be featured" },
+    { "type": "range", "id": "columns", "label": "Columns (desktop)", "min": 3, "max": 6, "step": 1, "default": 5 },
+    { "type": "checkbox", "id": "open_new_tab", "label": "Open links in new tab", "default": true },
+    {
+      "type": "paragraph",
+      "content": "Upload up to 8 Instagram photos below. The section stays hidden on your live store until at least one image is added."
+    },
+    { "type": "header", "content": "Photo 1" },
+    { "type": "image_picker", "id": "image_1", "label": "Image 1" },
+    { "type": "url", "id": "link_1", "label": "Link 1 (optional)" },
+    { "type": "header", "content": "Photo 2" },
+    { "type": "image_picker", "id": "image_2", "label": "Image 2" },
+    { "type": "url", "id": "link_2", "label": "Link 2 (optional)" },
+    { "type": "header", "content": "Photo 3" },
+    { "type": "image_picker", "id": "image_3", "label": "Image 3" },
+    { "type": "url", "id": "link_3", "label": "Link 3 (optional)" },
+    { "type": "header", "content": "Photo 4" },
+    { "type": "image_picker", "id": "image_4", "label": "Image 4" },
+    { "type": "url", "id": "link_4", "label": "Link 4 (optional)" },
+    { "type": "header", "content": "Photo 5" },
+    { "type": "image_picker", "id": "image_5", "label": "Image 5" },
+    { "type": "url", "id": "link_5", "label": "Link 5 (optional)" },
+    { "type": "header", "content": "Photo 6" },
+    { "type": "image_picker", "id": "image_6", "label": "Image 6" },
+    { "type": "url", "id": "link_6", "label": "Link 6 (optional)" },
+    { "type": "header", "content": "Photo 7" },
+    { "type": "image_picker", "id": "image_7", "label": "Image 7" },
+    { "type": "url", "id": "link_7", "label": "Link 7 (optional)" },
+    { "type": "header", "content": "Photo 8" },
+    { "type": "image_picker", "id": "image_8", "label": "Image 8" },
+    { "type": "url", "id": "link_8", "label": "Link 8 (optional)" },
+    { "type": "header", "content": "Call to action" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Follow us on Instagram" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [
+    { "name": "Instagram" }
+  ]
+}
+{% endschema %}

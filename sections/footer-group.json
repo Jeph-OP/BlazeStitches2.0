@@ -1,0 +1,23 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "col-1": { "type": "menu_column", "settings": { "title": "Shop", "menu": "footer" } },
+        "col-2": { "type": "menu_column", "settings": { "title": "Help", "menu": "footer" } },
+        "col-3": { "type": "menu_column", "settings": { "title": "Info", "menu": "footer" } }
+      },
+      "block_order": ["col-1", "col-2", "col-3"],
+      "settings": {
+        "brand_text": "Modern essentials designed to last. Minimal, considered, made for everyday.",
+        "show_newsletter": true,
+        "newsletter_title": "Newsletter",
+        "newsletter_text": "Sign up for new arrivals and exclusive offers.",
+        "show_payment_icons": true
+      }
+    }
+  },
+  "order": ["footer"]
+}

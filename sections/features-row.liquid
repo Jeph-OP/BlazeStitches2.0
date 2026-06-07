@@ -1,0 +1,66 @@
+{%- comment -%} Features / trust icons row {%- endcomment -%}
+<div class="features-row{% if section.settings.show_borders %} features-row--bordered{% endif %}">
+  <div class="page-width">
+    <div class="features-row__grid">
+      {%- for block in section.blocks -%}
+        {%- if block.settings.show -%}
+          <div class="feature-item" {{ block.shopify_attributes }}>
+            <span class="feature-item__icon">{% render 'icon', name: block.settings.icon %}</span>
+            <span class="feature-item__text">
+              <span class="feature-item__title">{{ block.settings.title }}</span>
+              {%- if block.settings.subtitle != blank -%}
+                <span class="feature-item__subtitle">{{ block.settings.subtitle }}</span>
+              {%- endif -%}
+            </span>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Features row",
+  "tag": "section",
+  "class": "section-features-row",
+  "settings": [
+    { "type": "checkbox", "id": "show_borders", "label": "Show top & bottom borders", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        { "type": "checkbox", "id": "show", "label": "Show this icon", "default": true },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "quality",
+          "options": [
+            { "value": "quality", "label": "Quality / award" },
+            { "value": "shipping", "label": "Shipping" },
+            { "value": "returns", "label": "Returns" },
+            { "value": "secure", "label": "Secure" },
+            { "value": "support", "label": "Support" }
+          ]
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Premium Quality" },
+        { "type": "text", "id": "subtitle", "label": "Subtitle (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Features row",
+      "blocks": [
+        { "type": "feature", "settings": { "icon": "quality", "title": "Premium Quality" } },
+        { "type": "feature", "settings": { "icon": "shipping", "title": "Free Shipping over ₦75,000" } },
+        { "type": "feature", "settings": { "icon": "returns", "title": "30 Day Returns" } },
+        { "type": "feature", "settings": { "icon": "secure", "title": "Secure Checkout" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

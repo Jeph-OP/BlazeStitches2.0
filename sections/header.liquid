@@ -1,0 +1,199 @@
+{%- comment -%} Header with mega menu (image previews per category) {%- endcomment -%}
+{%- liquid
+  assign menu = section.settings.menu
+  assign mega_threshold = section.settings.mega_min_children
+-%}
+
+<div class="header-wrapper">
+  <header class="header page-width" role="banner">
+    {%- comment -%} Mobile menu toggle {%- endcomment -%}
+    <button class="header__toggle" data-mobile-toggle aria-expanded="false" aria-label="{{ 'general.accessibility.menu' | t }}">
+      {% render 'icon', name: 'menu' %}
+    </button>
+
+    {%- comment -%} Desktop navigation {%- endcomment -%}
+    <nav class="header__nav" role="navigation" aria-label="Primary">
+      <ul class="nav-menu">
+        {%- for link in menu.links -%}
+          {%- liquid
+            assign has_children = false
+            if link.links.size > 0
+              assign has_children = true
+            endif
+            assign use_mega = false
+            if has_children and link.links.size >= mega_threshold
+              assign use_mega = true
+            endif
+          -%}
+          <li class="nav-item {% if use_mega %}has-mega{% elsif has_children %}has-dropdown{% endif %}">
+            <a href="{{ link.url }}" class="nav-item__link" {% if has_children %}aria-haspopup="true"{% endif %}>
+              {{ link.title }}
+              {%- if has_children %}{% render 'icon', name: 'chevron-down' %}{% endif -%}
+            </a>
+
+            {%- if use_mega -%}
+              <div class="mega-menu">
+                <div class="page-width">
+                  <div class="mega-menu__inner">
+                    {%- for child in link.links -%}
+                      {%- liquid
+                        assign card_image = null
+                        if child.type == 'collection_link' and child.object.image
+                          assign card_image = child.object.image
+                        elsif child.type == 'collection_link' and child.object.featured_image
+                          assign card_image = child.object.featured_image
+                        elsif child.type == 'product_link' and child.object.featured_media
+                          assign card_image = child.object.featured_media.preview_image
+                        endif
+                      -%}
+                      <a href="{{ child.url }}" class="mega-card">
+                        <div class="mega-card__media">
+                          {%- if card_image -%}
+                            <img src="{{ card_image | image_url: width: 400 }}"
+                                 srcset="{{ card_image | image_url: width: 200 }} 200w, {{ card_image | image_url: width: 400 }} 400w"
+                                 sizes="200px"
+                                 alt="{{ child.title | escape }}" loading="lazy" width="200" height="250">
+                          {%- else -%}
+                            {% render 'placeholder' %}
+                          {%- endif -%}
+                        </div>
+                        <span class="mega-card__title">{{ child.title }}</span>
+                        {%- if child.links.size > 0 -%}
+                          <span class="mega-card__links">
+                            {%- for grandchild in child.links limit: 5 -%}
+                              <a href="{{ grandchild.url }}">{{ grandchild.title }}</a>
+                            {%- endfor -%}
+                          </span>
+                        {%- endif -%}
+                      </a>
+                    {%- endfor -%}
+                  </div>
+                </div>
+              </div>
+            {%- elsif has_children -%}
+              <div class="dropdown-menu">
+                {%- for child in link.links -%}
+                  <a href="{{ child.url }}">{{ child.title }}</a>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    {%- comment -%} Logo {%- endcomment -%}
+    <div class="header__logo">
+      <a href="{{ routes.root_url }}">
+        {%- if section.settings.logo != blank -%}
+          <img src="{{ section.settings.logo | image_url: width: 300 }}"
+               alt="{{ shop.name | escape }}"
+               width="150" height="44"
+               style="max-height: {{ section.settings.logo_height }}px;">
+        {%- else -%}
+          {{ shop.name }}
+        {%- endif -%}
+      </a>
+    </div>
+
+    {%- comment -%} Actions {%- endcomment -%}
+    <div class="header__actions">
+      {%- if section.settings.show_search -%}
+        <a class="header__action" href="{{ routes.search_url }}" aria-label="{{ 'general.search.search' | t }}">
+          {% render 'icon', name: 'search' %}
+        </a>
+      {%- endif -%}
+      {%- if shop.customer_accounts_enabled and section.settings.show_account -%}
+        <a class="header__action" href="{{ routes.account_url }}" aria-label="Account">
+          {% render 'icon', name: 'account' %}
+        </a>
+      {%- endif -%}
+      <a class="header__action cart-count-bubble" href="{{ routes.cart_url }}" aria-label="{{ 'cart.general.title' | t }}">
+        {% render 'icon', name: 'cart' %}
+        {%- if cart.item_count > 0 -%}
+          <span>{{ cart.item_count }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+  </header>
+</div>
+
+{%- comment -%} Mobile drawer {%- endcomment -%}
+<div class="mobile-nav" data-mobile-nav>
+  <div class="mobile-nav__head">
+    <span class="header__logo">{{ shop.name }}</span>
+    <button class="mobile-nav__close" data-mobile-close aria-label="{{ 'general.accessibility.close' | t }}">
+      {% render 'icon', name: 'close' %}
+    </button>
+  </div>
+  {%- for link in menu.links -%}
+    {%- if link.links.size > 0 -%}
+      <details>
+        <summary>{{ link.title }} {% render 'icon', name: 'chevron-down' %}</summary>
+        <div class="mobile-nav__sub">
+          <a href="{{ link.url }}">All {{ link.title }}</a>
+          {%- for child in link.links -%}
+            <a href="{{ child.url }}">{{ child.title }}</a>
+          {%- endfor -%}
+        </div>
+      </details>
+    {%- else -%}
+      <details>
+        <summary><a href="{{ link.url }}">{{ link.title }}</a></summary>
+      </details>
+    {%- endif -%}
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "section",
+  "class": "section-header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "Logo max height",
+      "min": 20,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "range",
+      "id": "mega_min_children",
+      "label": "Min child links to show mega menu",
+      "info": "Menu items with at least this many child links use the image mega menu; fewer use a simple dropdown.",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show account icon",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

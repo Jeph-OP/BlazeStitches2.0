@@ -1,0 +1,31 @@
+{%- comment -%} List of collections {%- endcomment -%}
+<div class="list-collections section-spacing" style="--grid-cols: 3;">
+  <div class="page-width">
+    <div class="section-heading"><h1 class="section-heading__title">Collections</h1></div>
+    <div class="product-grid">
+      {%- for collection in collections -%}
+        <a href="{{ collection.url }}" class="product-card">
+          <div class="product-card__media">
+            {%- if collection.image -%}
+              <img src="{{ collection.image | image_url: width: 700 }}" alt="{{ collection.title | escape }}" width="{{ collection.image.width }}" height="{{ collection.image.height }}" loading="lazy">
+            {%- elsif collection.products.first.featured_media -%}
+              {%- assign first_preview = collection.products.first.featured_media.preview_image -%}
+              <img src="{{ first_preview | image_url: width: 700 }}" alt="{{ collection.title | escape }}" width="{{ first_preview.width }}" height="{{ first_preview.height }}" loading="lazy">
+            {%- else -%}
+              {% render 'placeholder' %}
+            {%- endif -%}
+          </div>
+          <h3 class="product-card__title">{{ collection.title }}</h3>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collections list",
+  "tag": "section",
+  "settings": []
+}
+{% endschema %}

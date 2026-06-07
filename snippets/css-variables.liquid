@@ -1,0 +1,23 @@
+{%- comment -%} Exposes theme settings as CSS custom properties {%- endcomment -%}
+<style>
+  :root {
+    --color-bg: {{ settings.color_secondary }};
+    --color-text: {{ settings.color_primary }};
+    --color-accent: {{ settings.color_primary }};
+    --color-accent-text: {{ settings.color_secondary }};
+    --color-border: {{ settings.color_border }};
+    --color-muted: {{ settings.color_muted }};
+    --color-placeholder: #ffffff;
+
+    --font-heading-family: {{ settings.font_heading.family }}, {{ settings.font_heading.fallback_families }};
+    --font-heading-weight: {{ settings.font_heading.weight }};
+    --font-body-family: {{ settings.font_body.family }}, {{ settings.font_body.fallback_families }};
+    --font-body-weight: {{ settings.font_body.weight }};
+    --font-body-size: {{ settings.font_body_size }}px;
+    --font-heading-scale: {{ settings.font_heading_scale | divided_by: 100.0 }};
+
+    --page-width: {{ settings.page_width }}px;
+    --section-spacing: {{ settings.spacing_sections }}px;
+    --button-radius: {{ settings.button_radius }};
+  }
+</style>

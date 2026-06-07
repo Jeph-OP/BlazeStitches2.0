@@ -1,0 +1,46 @@
+{%- comment -%} Policy page — heading, intro, and section blocks with dividers {%- endcomment -%}
+<div class="policy section-spacing">
+  <div class="page-width policy__inner">
+    <div class="policy__head">
+      {%- if section.settings.heading != blank -%}<h1>{{ section.settings.heading }}</h1>{%- endif -%}
+      {%- if section.settings.intro != blank -%}<div class="rte policy__intro">{{ section.settings.intro }}</div>{%- endif -%}
+    </div>
+
+    {%- for block in section.blocks -%}
+      <div class="policy-section" {{ block.shopify_attributes }}>
+        {%- if block.settings.heading != blank -%}<h2>{{ block.settings.heading }}</h2>{%- endif -%}
+        <div class="rte">{{ block.settings.body }}</div>
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Policy page",
+  "tag": "section",
+  "class": "section-policy",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Page heading", "default": "Policy" },
+    { "type": "richtext", "id": "intro", "label": "Intro text", "default": "<p>A short introduction to this policy.</p>" }
+  ],
+  "blocks": [
+    {
+      "type": "section",
+      "name": "Section",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Section heading", "default": "Section heading" },
+        { "type": "richtext", "id": "body", "label": "Section body", "default": "<p>Describe this part of your policy in clear, simple language.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Policy page",
+      "blocks": [
+        { "type": "section" }, { "type": "section" }
+      ]
+    }
+  ]
+}
+{% endschema %}

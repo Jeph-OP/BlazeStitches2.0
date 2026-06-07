@@ -1,0 +1,112 @@
+{%- comment -%} Sticky announcement bar with rotating messages {%- endcomment -%}
+{%- liquid
+  assign messages = section.blocks | where: 'type', 'message'
+-%}
+{%- if section.settings.show_bar and messages.size > 0 -%}
+  <div
+    class="announcement-bar{% if section.settings.sticky %} announcement-bar--sticky{% endif %}"
+    data-announcement-bar
+    data-rotate-speed="{{ section.settings.rotate_speed | times: 1000 }}"
+    style="--color-accent: {{ section.settings.bg_color }}; --color-accent-text: {{ section.settings.text_color }};">
+    <div class="page-width">
+      <div class="announcement-bar__viewport">
+        {%- if messages.size > 1 -%}
+          <button class="announcement-bar__nav announcement-bar__nav--prev" data-announcement-prev aria-label="{{ 'general.accessibility.previous' | t }}">
+            {% render 'icon', name: 'chevron-left' %}
+          </button>
+        {%- endif -%}
+
+        <div class="announcement-bar__track">
+          {%- for block in messages -%}
+            <div class="announcement-bar__item{% if forloop.first %} is-active{% endif %}" {{ block.shopify_attributes }}>
+              {%- if block.settings.link != blank -%}
+                <a href="{{ block.settings.link }}">{{ block.settings.text }}</a>
+              {%- else -%}
+                <span>{{ block.settings.text }}</span>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- if messages.size > 1 -%}
+          <button class="announcement-bar__nav announcement-bar__nav--next" data-announcement-next aria-label="{{ 'general.accessibility.next' | t }}">
+            {% render 'icon', name: 'chevron-right' %}
+          </button>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "tag": "section",
+  "class": "announcement-bar-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_bar",
+      "label": "Show announcement bar",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Sticky on scroll",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "rotate_speed",
+      "label": "Rotation speed",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Message",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "FREE SHIPPING ON ALL ORDERS OVER ₦75,000"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link (optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement bar",
+      "blocks": [
+        { "type": "message", "settings": { "text": "FREE SHIPPING ON ALL ORDERS OVER ₦75,000" } },
+        { "type": "message", "settings": { "text": "30-day easy returns" } },
+        { "type": "message", "settings": { "text": "New season just dropped — shop now" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

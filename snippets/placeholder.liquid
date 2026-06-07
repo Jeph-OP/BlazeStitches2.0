@@ -1,0 +1,7 @@
+{%- comment -%}
+  Clean minimal placeholder — no illustration.
+  Usage: {% render 'placeholder', class: 'extra-class' %}
+{%- endcomment -%}
+<div class="placeholder-media{% if class %} {{ class }}{% endif %}" aria-hidden="true">
+  <span class="placeholder-media__mark">{{ shop.name | default: 'Shop' }}</span>
+</div>

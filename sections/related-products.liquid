@@ -1,0 +1,51 @@
+{%- comment -%} Related products — up to N from the same collection {%- endcomment -%}
+{%- liquid
+  assign limit = section.settings.products_count
+
+  # Prefer the first collection this product belongs to; fall back to Home page / all products.
+  assign source = product.collections.first
+  if source == blank or source.products.size <= 1
+    assign source = collections.frontpage
+  endif
+  if source == blank or source.products.size <= 1
+    assign source = collections.all
+  endif
+-%}
+
+{%- if source != blank and source.products.size > 1 -%}
+  <div class="related-products section-spacing">
+    <div class="page-width">
+      {%- if section.settings.title != blank -%}
+        <div class="section-heading">
+          <h2 class="section-heading__title">{{ section.settings.title }}</h2>
+        </div>
+      {%- endif -%}
+
+      <div class="product-grid" style="--grid-cols: {{ section.settings.columns }}; --grid-cols-tablet: 2; --grid-cols-mobile: 2;">
+        {%- assign shown = 0 -%}
+        {%- for p in source.products -%}
+          {%- if p.id != product.id and shown < limit -%}
+            {% render 'product-card', product: p, show_swatches: true %}
+            {%- assign shown = shown | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Related products",
+  "tag": "section",
+  "class": "section-related-products",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "You may also like" },
+    { "type": "range", "id": "products_count", "label": "Products to show", "min": 2, "max": 4, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Columns (desktop)", "min": 2, "max": 4, "step": 1, "default": 4 }
+  ],
+  "presets": [
+    { "name": "Related products" }
+  ]
+}
+{% endschema %}

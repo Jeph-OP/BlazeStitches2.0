@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(awk '/{% schema %}/{flag=1;next}/{% endschema %}/{flag=0}flag' sections/hero.liquid)",
+      "Read(//tmp/**)",
+      "Bash(xxd)",
+      "Bash(node -e \"try{JSON.parse\\(require\\('fs'\\).readFileSync\\('/tmp/schema.json','utf8'\\)\\);console.log\\('parsed ok'\\)}catch\\(e\\){console.log\\('PARSE ERR:',e.message\\)}\")",
+      "PowerShell(shopify theme *)",
+      "Bash(curl -s --max-time 30 http://127.0.0.1:9292/ -o ./_home.html)",
+      "Bash(node -e ' *)",
+      "Bash(rm -f ./_home.html)",
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('templates/index.json','utf8'\\)\\); console.log\\('index.json: valid JSON'\\)\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" --max-time 30 http://127.0.0.1:9292/collections/all)",
+      "Bash(curl -s -o ./_c.html -w \"%{http_code}\" --max-time 30 \"http://127.0.0.1:9292/collections/all\")",
+      "Bash(rm -f ./_c.html)",
+      "Bash(grep -rn '\\\\$[0-9]' sections snippets templates)",
+      "Bash(grep -n \"formatMoney\\\\|'\\\\$'\\\\|\\\\\"\\\\\\\\\\\\$\\\\\"\\\\|toFixed\" assets/global.js)",
+      "Bash(grep -rn \"'\\\\$'\\\\|formatMoney\\\\|\\\\$[0-9]\" assets/global.js sections snippets)"
+    ]
+  }
+}

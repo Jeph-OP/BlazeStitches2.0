@@ -1,0 +1,50 @@
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "heading": "About us",
+        "subheading": "Our story",
+        "overlay_opacity": 35,
+        "text_color": "light"
+      }
+    },
+    "story": {
+      "type": "brand-story",
+      "settings": {
+        "image_position": "left",
+        "subheading": "Our story",
+        "heading": "Crafted with intention",
+        "body": "<p>Blaze Stitches & Co was founded on a simple idea: timeless, well-made essentials that last. Every piece is designed with care and built from materials we're proud of.</p><p>What started as a small studio has grown into a brand trusted by customers who value quality over trends.</p>"
+      }
+    },
+    "values": {
+      "type": "mission-values",
+      "blocks": {
+        "v1": { "type": "value", "settings": { "icon": "quality", "heading": "Premium quality", "description": "Carefully selected materials, built to last." } },
+        "v2": { "type": "value", "settings": { "icon": "secure", "heading": "Made to be trusted", "description": "Honest materials and fair pricing, always." } },
+        "v3": { "type": "value", "settings": { "icon": "support", "heading": "Here for you", "description": "Friendly support whenever you need it." } }
+      },
+      "block_order": ["v1", "v2", "v3"],
+      "settings": {
+        "title": "What we stand for",
+        "subtitle": "Our values guide everything we make"
+      }
+    },
+    "team": {
+      "type": "team",
+      "blocks": {
+        "m1": { "type": "member", "settings": { "name": "Full name", "role": "Founder" } },
+        "m2": { "type": "member", "settings": { "name": "Full name", "role": "Creative Director" } },
+        "m3": { "type": "member", "settings": { "name": "Full name", "role": "Operations" } }
+      },
+      "block_order": ["m1", "m2", "m3"],
+      "settings": {
+        "show_section": true,
+        "title": "Meet the team",
+        "subtitle": "The people behind the brand"
+      }
+    }
+  },
+  "order": ["hero", "story", "values", "team"]
+}

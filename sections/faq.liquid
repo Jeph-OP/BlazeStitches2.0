@@ -1,0 +1,76 @@
+{%- comment -%} FAQ — categories + accordion questions {%- endcomment -%}
+<div class="faq section-spacing">
+  <div class="page-width faq__inner">
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="faq__head section-heading">
+        {%- if section.settings.heading != blank -%}<h1 class="section-heading__title">{{ section.settings.heading }}</h1>{%- endif -%}
+        {%- if section.settings.subheading != blank -%}<p class="section-heading__subtitle">{{ section.settings.subheading }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="accordion faq__accordion" data-accordion>
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'category' -%}
+            <h2 class="faq-category" {{ block.shopify_attributes }}>{{ block.settings.heading }}</h2>
+          {%- when 'question' -%}
+            <div class="accordion__item" {{ block.shopify_attributes }}>
+              <button type="button" class="accordion__trigger" aria-expanded="false" aria-controls="faq-{{ block.id }}">
+                {{ block.settings.question }}
+                <span class="icon-plus" aria-hidden="true"></span>
+              </button>
+              <div class="accordion__panel" id="faq-{{ block.id }}">
+                <div class="accordion__panel-inner rte">{{ block.settings.answer }}</div>
+              </div>
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "FAQ",
+  "tag": "section",
+  "class": "section-faq",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Page heading", "default": "Frequently asked questions" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Everything you need to know" }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category heading",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Category name", "default": "Orders" }
+      ]
+    },
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Your question here?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Your answer here.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ",
+      "blocks": [
+        { "type": "category", "settings": { "heading": "Orders" } },
+        { "type": "question", "settings": { "question": "How do I place an order?", "answer": "<p>Add items to your cart and proceed to checkout.</p>" } },
+        { "type": "question", "settings": { "question": "Can I change or cancel my order?", "answer": "<p>Contact us within 12 hours of ordering and we'll do our best to help.</p>" } },
+        { "type": "category", "settings": { "heading": "Shipping" } },
+        { "type": "question", "settings": { "question": "How long does delivery take?", "answer": "<p>Domestic orders arrive in 2–5 business days.</p>" } },
+        { "type": "question", "settings": { "question": "Do you ship internationally?", "answer": "<p>Yes, we ship worldwide. Times vary by destination.</p>" } },
+        { "type": "category", "settings": { "heading": "Returns" } },
+        { "type": "question", "settings": { "question": "What is your return policy?", "answer": "<p>Returns are accepted within 30 days of delivery.</p>" } },
+        { "type": "category", "settings": { "heading": "Products" } },
+        { "type": "question", "settings": { "question": "How do I find my size?", "answer": "<p>See the size guide on each product page.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

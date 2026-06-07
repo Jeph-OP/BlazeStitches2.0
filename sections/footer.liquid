@@ -1,0 +1,126 @@
+{%- comment -%} Footer — brand, nav columns, newsletter, payment icons {%- endcomment -%}
+<footer class="footer" role="contentinfo" style="--footer-bg: {{ section.settings.bg_color }}; --footer-text: {{ section.settings.text_color }};">
+  <div class="page-width">
+
+    {%- comment -%} Brand row {%- endcomment -%}
+    <div class="footer__brand-row">
+      <div class="footer__brand-title">{{ section.settings.brand_title | default: shop.name }}</div>
+      {%- if section.settings.brand_text != blank -%}
+        <p class="footer__brand-text">{{ section.settings.brand_text }}</p>
+      {%- endif -%}
+
+      {%- liquid
+        assign has_social = false
+        if section.settings.social_instagram != blank or section.settings.social_facebook != blank or section.settings.social_tiktok != blank or section.settings.social_twitter != blank
+          assign has_social = true
+        endif
+      -%}
+      {%- if has_social -%}
+        <div class="footer__social">
+          {%- if section.settings.social_instagram != blank -%}<a href="{{ section.settings.social_instagram }}" aria-label="Instagram" target="_blank" rel="noopener">{% render 'icon', name: 'instagram' %}</a>{%- endif -%}
+          {%- if section.settings.social_facebook != blank -%}<a href="{{ section.settings.social_facebook }}" aria-label="Facebook" target="_blank" rel="noopener">{% render 'icon', name: 'facebook' %}</a>{%- endif -%}
+          {%- if section.settings.social_tiktok != blank -%}<a href="{{ section.settings.social_tiktok }}" aria-label="TikTok" target="_blank" rel="noopener">{% render 'icon', name: 'tiktok' %}</a>{%- endif -%}
+          {%- if section.settings.social_twitter != blank -%}<a href="{{ section.settings.social_twitter }}" aria-label="Twitter / X" target="_blank" rel="noopener">{% render 'icon', name: 'twitter' %}</a>{%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} Columns: menu blocks (Shop, Help) + newsletter {%- endcomment -%}
+    <div class="footer__cols">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'menu_column' -%}
+          {%- assign col_menu = block.settings.menu -%}
+          <div class="footer__col" {{ block.shopify_attributes }}>
+            <div class="footer__col-title">{{ block.settings.title }}</div>
+            <ul class="footer__links">
+              {%- for link in col_menu.links -%}
+                <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+
+      {%- if section.settings.show_newsletter -%}
+        <div class="footer__col footer__col--newsletter">
+          <div class="footer__col-title">{{ section.settings.newsletter_title }}</div>
+          {%- if section.settings.newsletter_text != blank -%}
+            <p class="footer__newsletter-text">{{ section.settings.newsletter_text }}</p>
+          {%- endif -%}
+          {%- form 'customer', class: 'footer__newsletter-form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <div class="newsletter-form">
+              <input type="email" name="contact[email]" placeholder="{{ 'general.newsletter_form.email_placeholder' | t }}" required aria-label="Email address">
+              <button type="submit">{{ 'general.newsletter_form.submit' | t }}</button>
+            </div>
+            {%- if form.posted_successfully? -%}
+              <p class="newsletter-confirm">{{ 'general.newsletter_form.confirmation' | t }}</p>
+            {%- endif -%}
+          {%- endform -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="footer__bottom">
+      <div class="footer__copyright">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. {{ 'sections.footer.copyright' | t }}</div>
+
+      {%- if section.settings.utility_menu != blank and section.settings.utility_menu.links.size > 0 -%}
+        <nav class="footer__utility" aria-label="Legal">
+          {%- for link in section.settings.utility_menu.links -%}
+            <a href="{{ link.url }}">{{ link.title }}</a>
+          {%- endfor -%}
+        </nav>
+      {%- endif -%}
+
+      {%- if section.settings.show_payment_icons -%}
+        {% render 'payment-icons' %}
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "tag": "section",
+  "class": "section-footer",
+  "settings": [
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#000000" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#ffffff" },
+    { "type": "header", "content": "Brand" },
+    { "type": "text", "id": "brand_title", "label": "Brand title" },
+    { "type": "textarea", "id": "brand_text", "label": "Store description", "default": "Modern essentials designed to last. Minimal, considered, made for everyday." },
+    { "type": "header", "content": "Social media" },
+    { "type": "url", "id": "social_instagram", "label": "Instagram URL" },
+    { "type": "url", "id": "social_facebook", "label": "Facebook URL" },
+    { "type": "url", "id": "social_tiktok", "label": "TikTok URL" },
+    { "type": "url", "id": "social_twitter", "label": "Twitter / X URL" },
+    { "type": "header", "content": "Newsletter" },
+    { "type": "checkbox", "id": "show_newsletter", "label": "Show newsletter column", "default": true },
+    { "type": "text", "id": "newsletter_title", "label": "Newsletter heading", "default": "Newsletter" },
+    { "type": "textarea", "id": "newsletter_text", "label": "Newsletter text", "default": "Sign up for new arrivals and exclusive offers." },
+    { "type": "header", "content": "Payment" },
+    { "type": "checkbox", "id": "show_payment_icons", "label": "Show payment icons", "default": true },
+    { "type": "header", "content": "Bottom bar" },
+    { "type": "link_list", "id": "utility_menu", "label": "Utility menu", "info": "Small links in the bottom bar, e.g. Privacy Policy and Terms & Conditions. Create the menu under Navigation." }
+  ],
+  "blocks": [
+    {
+      "type": "menu_column",
+      "name": "Menu column",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Shop" },
+        { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" }
+      ]
+    }
+  ],
+  "default": {
+    "settings": {},
+    "blocks": [
+      { "type": "menu_column", "settings": { "title": "Shop" } },
+      { "type": "menu_column", "settings": { "title": "Help" } }
+    ]
+  }
+}
+{% endschema %}

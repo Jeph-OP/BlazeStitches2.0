@@ -1,0 +1,125 @@
+{%- comment -%} Contact page — form, info panel, map, social {%- endcomment -%}
+<div class="contact section-spacing">
+  <div class="page-width">
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="section-heading">
+        {%- if section.settings.heading != blank -%}<h1 class="section-heading__title">{{ section.settings.heading }}</h1>{%- endif -%}
+        {%- if section.settings.subheading != blank -%}<p class="section-heading__subtitle">{{ section.settings.subheading }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="contact__layout">
+      <div class="contact__form-wrap">
+        {%- form 'contact' -%}
+          {%- if form.posted_successfully? -%}
+            <p class="form-success">Thanks for reaching out. We'll get back to you soon.</p>
+          {%- elsif form.errors -%}
+            <p class="form-error">{{ form.errors | default_errors }}</p>
+          {%- endif -%}
+
+          <div class="contact__field">
+            <label for="ContactName">Name</label>
+            <input type="text" id="ContactName" name="contact[name]" value="{% if form.name %}{{ form.name }}{% endif %}" required>
+          </div>
+          <div class="contact__field">
+            <label for="ContactEmail">Email</label>
+            <input type="email" id="ContactEmail" name="contact[email]" value="{% if form.email %}{{ form.email }}{% endif %}" required>
+          </div>
+          <div class="contact__field">
+            <label for="ContactSubject">Subject</label>
+            <input type="text" id="ContactSubject" name="contact[subject]">
+          </div>
+          <div class="contact__field">
+            <label for="ContactBody">Message</label>
+            <textarea id="ContactBody" name="contact[body]" required>{% if form.body %}{{ form.body }}{% endif %}</textarea>
+          </div>
+          <button type="submit" class="btn">{{ section.settings.button_label | default: 'Send message' }}</button>
+        {%- endform -%}
+      </div>
+
+      <aside class="contact__info">
+        {%- if section.settings.email != blank -%}
+          <div class="contact__info-block">
+            <h3>Email</h3>
+            <a href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a>
+          </div>
+        {%- endif -%}
+        {%- if section.settings.phone != blank -%}
+          <div class="contact__info-block">
+            <h3>Phone</h3>
+            <a href="tel:{{ section.settings.phone | replace: ' ', '' }}">{{ section.settings.phone }}</a>
+          </div>
+        {%- endif -%}
+        {%- if section.settings.address != blank -%}
+          <div class="contact__info-block">
+            <h3>Address</h3>
+            <p>{{ section.settings.address | newline_to_br }}</p>
+          </div>
+        {%- endif -%}
+        {%- if section.settings.hours != blank -%}
+          <div class="contact__info-block">
+            <h3>Business hours</h3>
+            <p>{{ section.settings.hours | newline_to_br }}</p>
+          </div>
+        {%- endif -%}
+
+        {%- liquid
+          assign has_social = false
+          if section.settings.social_instagram != blank or section.settings.social_facebook != blank or section.settings.social_tiktok != blank or section.settings.social_twitter != blank
+            assign has_social = true
+          endif
+        -%}
+        {%- if has_social -%}
+          <div class="contact__info-block">
+            <h3>Follow us</h3>
+            <div class="contact__social">
+              {%- if section.settings.social_instagram != blank -%}<a href="{{ section.settings.social_instagram }}" aria-label="Instagram" target="_blank" rel="noopener">{% render 'icon', name: 'instagram' %}</a>{%- endif -%}
+              {%- if section.settings.social_facebook != blank -%}<a href="{{ section.settings.social_facebook }}" aria-label="Facebook" target="_blank" rel="noopener">{% render 'icon', name: 'facebook' %}</a>{%- endif -%}
+              {%- if section.settings.social_tiktok != blank -%}<a href="{{ section.settings.social_tiktok }}" aria-label="TikTok" target="_blank" rel="noopener">{% render 'icon', name: 'tiktok' %}</a>{%- endif -%}
+              {%- if section.settings.social_twitter != blank -%}<a href="{{ section.settings.social_twitter }}" aria-label="Twitter / X" target="_blank" rel="noopener">{% render 'icon', name: 'twitter' %}</a>{%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+      </aside>
+    </div>
+
+    {%- if section.settings.show_map -%}
+      <div class="contact__map">
+        {%- if section.settings.map_embed != blank -%}
+          {{ section.settings.map_embed }}
+        {%- else -%}
+          <div class="contact__map-placeholder">
+            Paste your Google Maps embed code in this section's settings to show a map here.
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact",
+  "tag": "section",
+  "class": "section-contact",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Get in touch" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "We'd love to hear from you" },
+    { "type": "text", "id": "button_label", "label": "Submit button label", "default": "Send message" },
+    { "type": "header", "content": "Contact details" },
+    { "type": "text", "id": "email", "label": "Email address" },
+    { "type": "text", "id": "phone", "label": "Phone number" },
+    { "type": "textarea", "id": "address", "label": "Address" },
+    { "type": "textarea", "id": "hours", "label": "Business hours" },
+    { "type": "header", "content": "Social media" },
+    { "type": "url", "id": "social_instagram", "label": "Instagram URL" },
+    { "type": "url", "id": "social_facebook", "label": "Facebook URL" },
+    { "type": "url", "id": "social_tiktok", "label": "TikTok URL" },
+    { "type": "url", "id": "social_twitter", "label": "Twitter / X URL" },
+    { "type": "header", "content": "Map" },
+    { "type": "checkbox", "id": "show_map", "label": "Show map", "default": true },
+    { "type": "liquid", "id": "map_embed", "label": "Google Maps embed code", "info": "Paste the <iframe> embed from Google Maps → Share → Embed a map." }
+  ],
+  "presets": [ { "name": "Contact" } ]
+}
+{% endschema %}

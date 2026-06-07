@@ -1,0 +1,344 @@
+{%- comment -%} Main product — gallery, variant swatches, sticky ATC, trust badges, accordions {%- endcomment -%}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign variant_data_id = 'VariantData-' | append: section.id
+-%}
+
+<div class="product-page section-spacing">
+  <div class="page-width">
+    <div class="product">
+
+      {%- comment -%} ============ LEFT: Gallery ============ {%- endcomment -%}
+      <div class="product-media">
+        {%- if product.media.size > 0 -%}
+          <div class="product-gallery" data-product-gallery>
+            <div class="product-gallery__thumbs">
+              {%- for media in product.media -%}
+                <button type="button"
+                        class="product-gallery__thumb{% if forloop.first %} is-active{% endif %}"
+                        data-media-id="{{ media.id }}"
+                        aria-label="View image {{ forloop.index }}">
+                  <img src="{{ media.preview_image | image_url: width: 160 }}"
+                       alt="{{ media.alt | escape }}" loading="lazy" width="72" height="90">
+                </button>
+              {%- endfor -%}
+            </div>
+
+            <div class="product-gallery__stage">
+              <div class="product-gallery__main">
+                {%- for media in product.media -%}
+                  <div class="product-gallery__slide{% if forloop.first %} is-active{% endif %}" data-media-id="{{ media.id }}">
+                    <img class="product-gallery__zoom"
+                         src="{{ media.preview_image | image_url: width: 1200 }}"
+                         srcset="{{ media.preview_image | image_url: width: 600 }} 600w, {{ media.preview_image | image_url: width: 1200 }} 1200w, {{ media.preview_image | image_url: width: 1800 }} 1800w"
+                         sizes="(max-width: 990px) 100vw, 55vw"
+                         alt="{{ media.alt | escape }}"
+                         width="{{ media.preview_image.width }}" height="{{ media.preview_image.height }}"
+                         {% unless forloop.first %}loading="lazy"{% endunless %}>
+                  </div>
+                {%- endfor -%}
+              </div>
+            </div>
+          </div>
+        {%- else -%}
+          <div class="product-gallery__main">{% render 'placeholder' %}</div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} ============ RIGHT: Info panel ============ {%- endcomment -%}
+      <div class="product-info">
+        {%- form 'product', product, class: 'product-form', data-product-form: '', data-variants-id: variant_data_id -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+
+              {%- when 'vendor' -%}
+                {%- if product.vendor != blank -%}
+                  <div class="product-info__vendor" {{ block.shopify_attributes }}>{{ product.vendor }}</div>
+                {%- endif -%}
+
+              {%- when 'title' -%}
+                <h1 class="product-info__title" {{ block.shopify_attributes }}>{{ product.title }}</h1>
+
+              {%- when 'rating' -%}
+                <div class="product-info__rating" {{ block.shopify_attributes }}>
+                  <span class="stars">★★★★★</span>
+                  <span>{{ block.settings.rating_text }}</span>
+                </div>
+
+              {%- when 'price' -%}
+                <div class="product-info__price" data-product-price {{ block.shopify_attributes }}>
+                  {{ current_variant.price | money }}
+                </div>
+
+              {%- when 'variant_picker' -%}
+                <div class="product-variants" {{ block.shopify_attributes }}>
+                  {%- unless product.has_only_default_variant -%}
+                    {%- for option in product.options_with_values -%}
+                      {%- liquid
+                        assign option_name = option.name | downcase
+                        assign is_color = false
+                        if option_name contains 'color' or option_name contains 'colour'
+                          assign is_color = true
+                        endif
+                        assign selected_value = option.selected_value
+                      -%}
+                      <div class="variant-group">
+                        <div class="variant-group__label">
+                          <span>{{ option.name }}</span>
+                          <span class="selected-value" data-selected-for="{{ option.position }}">{{ selected_value }}</span>
+                        </div>
+
+                        {%- if is_color -%}
+                          <div class="color-swatches">
+                            {%- for value in option.values -%}
+                              {%- liquid
+                                assign swatch_color = value | downcase | replace: ' ', ''
+                                assign input_id = section.id | append: '-' | append: option.position | append: '-' | append: forloop.index
+                              -%}
+                              <label class="color-swatch" title="{{ value }}">
+                                <input type="radio"
+                                       id="{{ input_id }}"
+                                       name="option-{{ option.position }}"
+                                       value="{{ value | escape }}"
+                                       data-option-input
+                                       data-option-position="{{ option.position }}"
+                                       {% if value == selected_value %}checked{% endif %}>
+                                <span class="color-swatch__chip" style="background-color: {{ swatch_color }};"></span>
+                              </label>
+                            {%- endfor -%}
+                          </div>
+                        {%- else -%}
+                          <div class="option-pills">
+                            {%- for value in option.values -%}
+                              {%- assign input_id = section.id | append: '-' | append: option.position | append: '-' | append: forloop.index -%}
+                              <label class="option-pill">
+                                <input type="radio"
+                                       id="{{ input_id }}"
+                                       name="option-{{ option.position }}"
+                                       value="{{ value | escape }}"
+                                       data-option-input
+                                       data-option-position="{{ option.position }}"
+                                       {% if value == selected_value %}checked{% endif %}>
+                                <span class="option-pill__label">{{ value }}</span>
+                              </label>
+                            {%- endfor -%}
+                          </div>
+                        {%- endif -%}
+                      </div>
+                    {%- endfor -%}
+                  {%- endunless -%}
+
+                  <script type="application/json" id="VariantData-{{ section.id }}">
+                    [
+                      {%- for variant in product.variants -%}
+                        {
+                          "id": {{ variant.id }},
+                          "options": {{ variant.options | json }},
+                          "price": {{ variant.price }},
+                          "price_formatted": {{ variant.price | money | json }},
+                          "available": {{ variant.available }},
+                          "featured_media_id": {% if variant.featured_media %}{{ variant.featured_media.id }}{% else %}null{% endif %}
+                        }{%- unless forloop.last -%},{%- endunless -%}
+                      {%- endfor -%}
+                    ]
+                  </script>
+                </div>
+
+              {%- when 'quantity' -%}
+                <div class="variant-group" {{ block.shopify_attributes }}>
+                  <div class="variant-group__label"><span>{{ 'products.product.quantity' | t }}</span></div>
+                  <div class="quantity-selector" data-quantity>
+                    <button type="button" data-quantity-change="-1" aria-label="Decrease quantity">−</button>
+                    <input type="number" name="quantity" value="1" min="1" aria-label="Quantity">
+                    <button type="button" data-quantity-change="1" aria-label="Increase quantity">+</button>
+                  </div>
+                </div>
+
+              {%- when 'buy_buttons' -%}
+                <div class="product-form__buttons add-to-cart-wrap" data-atc-anchor {{ block.shopify_attributes }}>
+                  <button type="submit"
+                          name="add"
+                          class="btn btn--full"
+                          data-add-to-cart
+                          data-add-text-default="{{ 'products.product.add_to_cart' | t }}"
+                          data-soldout-text="{{ 'products.product.sold_out' | t }}"
+                          data-unavailable-text="{{ 'products.product.unavailable' | t }}"
+                          {% unless current_variant.available %}disabled{% endunless %}>
+                    <span data-add-text>
+                      {%- if current_variant.available -%}{{ 'products.product.add_to_cart' | t }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
+                    </span>
+                  </button>
+                  {%- if block.settings.show_dynamic_checkout -%}
+                    {{ form | payment_button }}
+                  {%- endif -%}
+                </div>
+
+              {%- when 'trust_badges' -%}
+                <div class="trust-badges" {{ block.shopify_attributes }}>
+                  {%- if block.settings.badge_1 != blank -%}
+                    <div class="trust-badge">{% render 'icon', name: block.settings.badge_1_icon %}<span>{{ block.settings.badge_1 }}</span></div>
+                  {%- endif -%}
+                  {%- if block.settings.badge_2 != blank -%}
+                    <div class="trust-badge">{% render 'icon', name: block.settings.badge_2_icon %}<span>{{ block.settings.badge_2 }}</span></div>
+                  {%- endif -%}
+                  {%- if block.settings.badge_3 != blank -%}
+                    <div class="trust-badge">{% render 'icon', name: block.settings.badge_3_icon %}<span>{{ block.settings.badge_3 }}</span></div>
+                  {%- endif -%}
+                </div>
+
+              {%- when 'payment_icons' -%}
+                <div {{ block.shopify_attributes }}>
+                  {%- if block.settings.label != blank -%}
+                    <span class="payment-icons__label">{{ block.settings.label }}</span>
+                  {%- endif -%}
+                  {% render 'payment-icons' %}
+                </div>
+
+              {%- when 'description' -%}
+                {%- if product.description != blank -%}
+                  <div class="product-info__description rte" {{ block.shopify_attributes }}>{{ product.description }}</div>
+                {%- endif -%}
+
+              {%- when 'accordion' -%}
+                <div class="accordion" data-accordion {{ block.shopify_attributes }}>
+                  {%- for i in (1..3) -%}
+                    {%- liquid
+                      assign title_key = 'tab_' | append: i | append: '_title'
+                      assign content_key = 'tab_' | append: i | append: '_content'
+                      assign tab_title = block.settings[title_key]
+                      assign tab_content = block.settings[content_key]
+                      assign panel_id = 'acc-' | append: block.id | append: '-' | append: i
+                    -%}
+                    {%- if tab_title != blank -%}
+                      <div class="accordion__item">
+                        <button type="button" class="accordion__trigger" aria-expanded="{% if i == 1 and block.settings.open_first %}true{% else %}false{% endif %}" aria-controls="{{ panel_id }}">
+                          {{ tab_title }}
+                          <span class="icon-plus" aria-hidden="true"></span>
+                        </button>
+                        <div class="accordion__panel" id="{{ panel_id }}">
+                          <div class="accordion__panel-inner rte">
+                            {%- if i == 1 and block.settings.tab_1_use_description and product.description != blank -%}
+                              {{ product.description }}
+                            {%- else -%}
+                              {{ tab_content }}
+                            {%- endif -%}
+                          </div>
+                        </div>
+                      </div>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+
+            {%- endcase -%}
+          {%- endfor -%}
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{%- comment -%} ============ Mobile sticky ATC bar ============ {%- endcomment -%}
+<div class="sticky-atc-bar" data-sticky-atc>
+  <div class="sticky-atc-bar__info">
+    <div class="sticky-atc-bar__title">{{ product.title }}</div>
+    <div class="sticky-atc-bar__price" data-sticky-price>{{ current_variant.price | money }}</div>
+  </div>
+  <button type="button" class="btn" data-sticky-add>{{ 'products.product.add_to_cart' | t }}</button>
+</div>
+
+{% schema %}
+{
+  "name": "Product information",
+  "tag": "section",
+  "class": "section-main-product",
+  "blocks": [
+    { "type": "vendor", "name": "Vendor", "limit": 1, "settings": [] },
+    { "type": "title", "name": "Title", "limit": 1, "settings": [] },
+    {
+      "type": "rating",
+      "name": "Rating",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "rating_text", "label": "Rating text", "default": "4.9 (218 reviews)" }
+      ]
+    },
+    { "type": "price", "name": "Price", "limit": 1, "settings": [] },
+    { "type": "variant_picker", "name": "Variant picker", "limit": 1, "settings": [] },
+    { "type": "quantity", "name": "Quantity selector", "limit": 1, "settings": [] },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout buttons", "default": true }
+      ]
+    },
+    {
+      "type": "trust_badges",
+      "name": "Trust badges",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "badge_1", "label": "Badge 1 text", "default": "Free shipping over ₦75,000" },
+        { "type": "select", "id": "badge_1_icon", "label": "Badge 1 icon", "default": "shipping", "options": [
+          {"value":"shipping","label":"Shipping"},{"value":"returns","label":"Returns"},{"value":"secure","label":"Secure"},{"value":"support","label":"Support"}
+        ]},
+        { "type": "text", "id": "badge_2", "label": "Badge 2 text", "default": "30-day returns" },
+        { "type": "select", "id": "badge_2_icon", "label": "Badge 2 icon", "default": "returns", "options": [
+          {"value":"shipping","label":"Shipping"},{"value":"returns","label":"Returns"},{"value":"secure","label":"Secure"},{"value":"support","label":"Support"}
+        ]},
+        { "type": "text", "id": "badge_3", "label": "Badge 3 text", "default": "Secure checkout" },
+        { "type": "select", "id": "badge_3_icon", "label": "Badge 3 icon", "default": "secure", "options": [
+          {"value":"shipping","label":"Shipping"},{"value":"returns","label":"Returns"},{"value":"secure","label":"Secure"},{"value":"support","label":"Support"}
+        ]}
+      ]
+    },
+    {
+      "type": "payment_icons",
+      "name": "Payment icons",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Guaranteed safe checkout" }
+      ]
+    },
+    { "type": "description", "name": "Description", "limit": 1, "settings": [] },
+    {
+      "type": "accordion",
+      "name": "Accordion tabs",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "open_first", "label": "Open first tab by default", "default": true },
+        { "type": "header", "content": "Tab 1" },
+        { "type": "text", "id": "tab_1_title", "label": "Tab 1 title", "default": "Description" },
+        { "type": "checkbox", "id": "tab_1_use_description", "label": "Use product description for tab 1", "default": true },
+        { "type": "richtext", "id": "tab_1_content", "label": "Tab 1 content" },
+        { "type": "header", "content": "Tab 2" },
+        { "type": "text", "id": "tab_2_title", "label": "Tab 2 title", "default": "Specifications" },
+        { "type": "richtext", "id": "tab_2_content", "label": "Tab 2 content", "default": "<p>Material: 100% organic cotton<br>Fit: Regular<br>Care: Machine wash cold</p>" },
+        { "type": "header", "content": "Tab 3" },
+        { "type": "text", "id": "tab_3_title", "label": "Tab 3 title", "default": "FAQ" },
+        { "type": "richtext", "id": "tab_3_content", "label": "Tab 3 content", "default": "<p><strong>How do I find my size?</strong><br>See our size guide for detailed measurements.</p>" }
+      ]
+    }
+  ],
+  "settings": [],
+  "presets": [
+    {
+      "name": "Product information",
+      "blocks": [
+        { "type": "vendor" },
+        { "type": "title" },
+        { "type": "rating" },
+        { "type": "price" },
+        { "type": "variant_picker" },
+        { "type": "quantity" },
+        { "type": "buy_buttons" },
+        { "type": "trust_badges" },
+        { "type": "payment_icons" },
+        { "type": "accordion" }
+      ]
+    }
+  ]
+}
+{% endschema %}

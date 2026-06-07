@@ -1,0 +1,41 @@
+{%- comment -%} Blog listing {%- endcomment -%}
+<div class="blog section-spacing">
+  <div class="page-width">
+    <div class="section-heading"><h1 class="section-heading__title">{{ blog.title }}</h1></div>
+    {%- paginate blog.articles by 12 -%}
+      <div class="product-grid" style="--grid-cols: 3;">
+        {%- for article in blog.articles -%}
+          <article class="product-card">
+            <a href="{{ article.url }}" class="product-card__media">
+              {%- if article.image -%}
+                <img src="{{ article.image | image_url: width: 600 }}" alt="{{ article.title | escape }}" width="{{ article.image.width }}" height="{{ article.image.height }}" loading="lazy">
+              {%- else -%}
+                {% render 'placeholder' %}
+              {%- endif -%}
+            </a>
+            <div class="product-card__info">
+              <div class="product-card__vendor">{{ article.published_at | date: '%b %d, %Y' }}</div>
+              <a href="{{ article.url }}"><h3 class="product-card__title">{{ article.title }}</h3></a>
+              <p style="color:var(--color-muted); font-size:0.88rem;">{{ article.excerpt_or_content | strip_html | truncatewords: 20 }}</p>
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+      {%- if paginate.pages > 1 -%}
+        <nav class="pagination">
+          {%- for part in paginate.parts -%}
+            {%- if part.is_link -%}<a href="{{ part.url }}">{{ part.title }}</a>{%- else -%}<span class="current">{{ part.title }}</span>{%- endif -%}
+          {%- endfor -%}
+        </nav>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "tag": "section",
+  "settings": []
+}
+{% endschema %}

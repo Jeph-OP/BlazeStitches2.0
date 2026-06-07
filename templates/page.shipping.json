@@ -1,0 +1,19 @@
+{
+  "sections": {
+    "policy": {
+      "type": "policy",
+      "blocks": {
+        "domestic": { "type": "section", "settings": { "heading": "Domestic Shipping", "body": "<p>Orders within the country are processed and dispatched within 1–2 business days and typically arrive in 2–5 business days. Free shipping applies to all orders over ₦75,000.</p>" } },
+        "international": { "type": "section", "settings": { "heading": "International Shipping", "body": "<p>We ship worldwide. International delivery usually takes 7–21 business days depending on destination and customs. Duties and taxes may apply and are the responsibility of the recipient.</p>" } },
+        "processing": { "type": "section", "settings": { "heading": "Processing Times", "body": "<p>Orders are processed Monday–Friday, excluding public holidays. Orders placed after 2pm are processed the next business day.</p>" } },
+        "tracking": { "type": "section", "settings": { "heading": "Tracking Orders", "body": "<p>Once your order ships, you'll receive an email with a tracking number. You can use it to follow your package every step of the way.</p>" } }
+      },
+      "block_order": ["domestic", "international", "processing", "tracking"],
+      "settings": {
+        "heading": "Shipping Policy",
+        "intro": "<p>Everything you need to know about how and when your order arrives.</p>"
+      }
+    }
+  },
+  "order": ["policy"]
+}

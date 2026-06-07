@@ -1,0 +1,166 @@
+{%- comment -%} Featured products grid {%- endcomment -%}
+<div class="featured-collection section-spacing" style="--grid-cols: {{ section.settings.columns }};">
+  <div class="page-width">
+    {%- if section.settings.title != blank or section.settings.subtitle != blank -%}
+      <div class="section-heading">
+        {%- if section.settings.title != blank -%}
+          <h2 class="section-heading__title">{{ section.settings.title }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subtitle != blank -%}
+          <p class="section-heading__subtitle">{{ section.settings.subtitle }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- liquid
+      assign products_to_show = section.settings.products_count
+      assign view_all_url = routes.all_products_collection_url
+
+      # 1) Use hand-picked products if any were chosen in the editor.
+      assign product_items = section.settings.products
+
+      # 2) Otherwise fall back to the chosen collection, then Home page, then all products.
+      if product_items == blank or product_items.size == 0
+        assign collection = collections[section.settings.collection]
+        if collection == blank or collection.products.size == 0
+          assign collection = collections.frontpage
+        endif
+        if collection == blank or collection.products.size == 0
+          assign collection = collections.all
+        endif
+        assign product_items = collection.products
+        if collection != blank
+          assign view_all_url = collection.url
+        endif
+      endif
+    -%}
+
+    {%- if product_items != blank and product_items.size > 0 -%}
+      <div class="carousel"
+           data-carousel
+           data-autoplay="{{ section.settings.autoplay_speed | times: 1000 }}"
+           style="--per-view: {{ section.settings.columns }};">
+        <button type="button" class="carousel__arrow carousel__arrow--prev" data-carousel-prev aria-label="{{ 'general.accessibility.previous' | t }}">
+          {% render 'icon', name: 'chevron-left' %}
+        </button>
+
+        <div class="carousel__track" data-carousel-track>
+          {%- for product in product_items limit: products_to_show -%}
+            <div class="carousel__slide">
+              {% render 'product-card', product: product, show_vendor: section.settings.show_vendor, show_swatches: section.settings.show_swatches %}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <button type="button" class="carousel__arrow carousel__arrow--next" data-carousel-next aria-label="{{ 'general.accessibility.next' | t }}">
+          {% render 'icon', name: 'chevron-right' %}
+        </button>
+
+        <div class="carousel__dots" data-carousel-dots></div>
+      </div>
+
+      {%- if section.settings.show_view_all -%}
+        <div style="text-align:center; margin-top:2.5rem;">
+          <a href="{{ view_all_url }}" class="btn btn--outline">{{ section.settings.view_all_label }}</a>
+        </div>
+      {%- endif -%}
+    {%- elsif request.design_mode -%}
+      {%- comment -%} Only shown inside the theme editor — never on the live storefront {%- endcomment -%}
+      <p style="text-align:center; color:var(--color-muted);">
+        No products to show yet. Add products to your store, or choose a collection in this section's settings.
+      </p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "tag": "section",
+  "class": "section-featured-collection",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Featured products"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subheading",
+      "default": "Our most-loved pieces"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Products",
+      "info": "Hand-pick the products to feature. Leave empty to use the collection below.",
+      "limit": 12
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection (fallback)"
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "label": "Products to show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Cards visible (desktop)",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Auto-scroll speed",
+      "info": "Set to 0 to turn auto-scroll off.",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "unit": "s",
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_swatches",
+      "label": "Show color swatches",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show 'view all' button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "'View all' button label",
+      "default": "View all"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured collection"
+    }
+  ]
+}
+{% endschema %}

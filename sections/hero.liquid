@@ -1,0 +1,168 @@
+{%- comment -%} Hero slideshow — one block per slide, configurable in the theme editor {%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+  <div
+    class="slideshow hero--{{ section.settings.height }}"
+    data-slideshow
+    data-autoplay="{{ section.settings.autoplay_speed | times: 1000 }}"
+    role="region"
+    aria-roledescription="carousel"
+    aria-label="Hero slideshow">
+
+    <div class="slideshow__track">
+      {%- for block in section.blocks -%}
+        <div
+          class="slideshow__slide{% if forloop.first %} is-active{% endif %}"
+          data-slide
+          role="group"
+          aria-roledescription="slide"
+          aria-label="{{ forloop.index }} of {{ section.blocks.size }}"
+          {{ block.shopify_attributes }}>
+
+          <div class="slideshow__media">
+            {%- if block.settings.image != blank -%}
+              <img
+                src="{{ block.settings.image | image_url: width: 2400 }}"
+                srcset="{{ block.settings.image | image_url: width: 800 }} 800w, {{ block.settings.image | image_url: width: 1400 }} 1400w, {{ block.settings.image | image_url: width: 2000 }} 2000w, {{ block.settings.image | image_url: width: 2400 }} 2400w"
+                sizes="100vw"
+                alt="{{ block.settings.image.alt | escape | default: block.settings.heading }}"
+                width="{{ block.settings.image.width }}"
+                height="{{ block.settings.image.height }}"
+                {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+            {%- else -%}
+              <div class="slideshow__placeholder"></div>
+            {%- endif -%}
+            <div class="slideshow__overlay" style="background-color: rgba(0, 0, 0, {{ block.settings.overlay_opacity | divided_by: 100.0 }});"></div>
+          </div>
+
+          <div class="slideshow__content align-{{ block.settings.alignment }}">
+            {%- if block.settings.subheading != blank -%}
+              <p class="slideshow__subheading">{{ block.settings.subheading }}</p>
+            {%- endif -%}
+            {%- if block.settings.heading != blank -%}
+              <h2 class="slideshow__heading">{{ block.settings.heading }}</h2>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="slideshow__text">{{ block.settings.text }}</div>
+            {%- endif -%}
+            {%- if block.settings.button_label != blank or block.settings.button_2_label != blank -%}
+              <div class="slideshow__buttons">
+                {%- if block.settings.button_label != blank -%}
+                  <a href="{{ block.settings.button_link | default: routes.all_products_collection_url }}" class="btn">{{ block.settings.button_label }}</a>
+                {%- endif -%}
+                {%- if block.settings.button_2_label != blank -%}
+                  <a href="{{ block.settings.button_2_link | default: routes.all_products_collection_url }}" class="btn btn--outline">{{ block.settings.button_2_label }}</a>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.blocks.size > 1 -%}
+      <button type="button" class="slideshow__arrow slideshow__arrow--prev" data-slideshow-prev aria-label="{{ 'general.accessibility.previous' | t }}">
+        {% render 'icon', name: 'chevron-left' %}
+      </button>
+      <button type="button" class="slideshow__arrow slideshow__arrow--next" data-slideshow-next aria-label="{{ 'general.accessibility.next' | t }}">
+        {% render 'icon', name: 'chevron-right' %}
+      </button>
+
+      <div class="slideshow__dots" data-slideshow-dots role="tablist">
+        {%- for block in section.blocks -%}
+          <button
+            type="button"
+            class="slideshow__dot{% if forloop.first %} is-active{% endif %}"
+            data-slideshow-dot
+            role="tab"
+            aria-label="Go to slide {{ forloop.index }}"
+            {% if forloop.first %}aria-selected="true"{% endif %}></button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Hero slideshow",
+  "tag": "section",
+  "class": "section-hero",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "options": [
+        { "value": "medium", "label": "Medium" },
+        { "value": "full", "label": "Full screen" }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Auto-advance speed",
+      "info": "Set to 0 to turn auto-play off.",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Background image" },
+        { "type": "text", "id": "subheading", "label": "Subheading", "default": "New collection" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Modern essentials" },
+        { "type": "richtext", "id": "text", "label": "Subheading text", "default": "<p>Timeless pieces designed to last.</p>" },
+        { "type": "header", "content": "Button 1" },
+        { "type": "text", "id": "button_label", "label": "Button 1 label", "default": "Shop now" },
+        { "type": "url", "id": "button_link", "label": "Button 1 link" },
+        { "type": "header", "content": "Button 2" },
+        { "type": "text", "id": "button_2_label", "label": "Button 2 label" },
+        { "type": "url", "id": "button_2_link", "label": "Button 2 link" },
+        { "type": "header", "content": "Appearance" },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "label": "Image dark overlay",
+          "info": "Keeps white text readable over the image.",
+          "min": 0,
+          "max": 80,
+          "step": 5,
+          "unit": "%",
+          "default": 40
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Content alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "center"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero slideshow",
+      "blocks": [
+        { "type": "slide", "settings": { "subheading": "New collection", "heading": "Modern essentials", "button_label": "Shop now" } },
+        { "type": "slide", "settings": { "subheading": "Just dropped", "heading": "The new season", "button_label": "Shop now" } },
+        { "type": "slide", "settings": { "subheading": "Crafted to last", "heading": "Everyday luxury", "button_label": "Explore" } },
+        { "type": "slide", "settings": { "subheading": "Limited release", "heading": "Signature pieces", "button_label": "Discover" } },
+        { "type": "slide", "settings": { "subheading": "Free shipping", "heading": "Designed for you", "button_label": "Shop all" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,31 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "blocks": {
+        "msg-1": { "type": "message", "settings": { "text": "FREE SHIPPING ON ALL ORDERS OVER ₦75,000" } },
+        "msg-2": { "type": "message", "settings": { "text": "30-day easy returns" } },
+        "msg-3": { "type": "message", "settings": { "text": "New season just dropped — shop now" } }
+      },
+      "block_order": ["msg-1", "msg-2", "msg-3"],
+      "settings": {
+        "show_bar": true,
+        "sticky": true,
+        "rotate_speed": 5
+      }
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "menu": "main-menu",
+        "mega_min_children": 2,
+        "show_search": true,
+        "show_account": true,
+        "logo_height": 50
+      }
+    }
+  },
+  "order": ["announcement-bar", "header"]
+}

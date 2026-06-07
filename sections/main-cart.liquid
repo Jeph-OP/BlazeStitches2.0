@@ -1,0 +1,68 @@
+{%- comment -%} Cart page — clean two-column layout {%- endcomment -%}
+<div class="cart-page section-spacing">
+  <div class="page-width">
+    <h1 class="cart-page__title">{{ 'cart.general.title' | t }}</h1>
+
+    {%- if cart.item_count > 0 -%}
+      <form action="{{ routes.cart_url }}" method="post" novalidate class="cart-layout">
+        <div class="cart-items">
+          {%- for item in cart.items -%}
+            <div class="cart-item">
+              <a href="{{ item.url }}" class="cart-item__media" aria-label="{{ item.product.title | escape }}">
+                {%- if item.image -%}
+                  <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.title | escape }}" width="{{ item.image.width }}" height="{{ item.image.height }}" loading="lazy">
+                {%- else -%}
+                  {% render 'placeholder' %}
+                {%- endif -%}
+              </a>
+
+              <div class="cart-item__details">
+                <a href="{{ item.url }}" class="cart-item__title">{{ item.product.title }}</a>
+                {%- unless item.product.has_only_default_variant -%}
+                  <div class="cart-item__variant">{{ item.variant.title }}</div>
+                {%- endunless -%}
+                <div class="cart-item__price-mobile">{{ item.final_line_price | money }}</div>
+
+                <div class="cart-item__controls">
+                  <div class="quantity-selector" data-quantity>
+                    <button type="button" data-quantity-change="-1" aria-label="Decrease quantity">−</button>
+                    <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" data-cart-line="{{ forloop.index }}" aria-label="Quantity">
+                    <button type="button" data-quantity-change="1" aria-label="Increase quantity">+</button>
+                  </div>
+                  <a href="{{ item.url_to_remove }}" class="cart-item__remove">{{ 'cart.general.remove' | t }}</a>
+                </div>
+              </div>
+
+              <div class="cart-item__price">{{ item.final_line_price | money }}</div>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <aside class="cart-summary">
+          <h2 class="cart-summary__title">Order summary</h2>
+          <div class="cart-summary__row">
+            <span>{{ 'cart.general.subtotal' | t }}</span>
+            <span>{{ cart.total_price | money }}</span>
+          </div>
+          <p class="cart-summary__note">{{ 'cart.general.taxes_and_shipping_at_checkout' | t }}</p>
+          <button type="submit" name="checkout" class="btn btn--full cart-summary__checkout">{{ 'cart.general.checkout' | t }}</button>
+          <button type="submit" name="update" class="btn btn--outline btn--full cart-summary__update">Update cart</button>
+          <a href="{{ routes.all_products_collection_url }}" class="cart-summary__continue">{{ 'cart.general.continue_shopping' | t }}</a>
+        </aside>
+      </form>
+    {%- else -%}
+      <div class="empty-state">
+        <p>{{ 'cart.general.empty' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="btn">{{ 'cart.general.continue_shopping' | t }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart",
+  "tag": "section",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,66 @@
+{%- comment -%} Team members grid (toggleable) {%- endcomment -%}
+{%- if section.settings.show_section and section.blocks.size > 0 -%}
+  <div class="team section-spacing">
+    <div class="page-width">
+      {%- if section.settings.title != blank or section.settings.subtitle != blank -%}
+        <div class="section-heading">
+          {%- if section.settings.title != blank -%}<h2 class="section-heading__title">{{ section.settings.title }}</h2>{%- endif -%}
+          {%- if section.settings.subtitle != blank -%}<p class="section-heading__subtitle">{{ section.settings.subtitle }}</p>{%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="team__grid">
+        {%- for block in section.blocks -%}
+          <div class="team-card" {{ block.shopify_attributes }}>
+            <div class="team-card__media">
+              {%- if block.settings.image != blank -%}
+                <img src="{{ block.settings.image | image_url: width: 400 }}"
+                     srcset="{{ block.settings.image | image_url: width: 200 }} 200w, {{ block.settings.image | image_url: width: 400 }} 400w"
+                     sizes="160px"
+                     alt="{{ block.settings.name | escape }}"
+                     width="{{ block.settings.image.width }}" height="{{ block.settings.image.height }}" loading="lazy">
+              {%- else -%}
+                {% render 'placeholder' %}
+              {%- endif -%}
+            </div>
+            {%- if block.settings.name != blank -%}<div class="team-card__name">{{ block.settings.name }}</div>{%- endif -%}
+            {%- if block.settings.role != blank -%}<div class="team-card__role">{{ block.settings.role }}</div>{%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Team",
+  "tag": "section",
+  "class": "section-team",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "checkbox", "id": "show_section", "label": "Show team section", "default": true },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Meet the team" },
+    { "type": "text", "id": "subtitle", "label": "Subheading", "default": "The people behind the brand" }
+  ],
+  "blocks": [
+    {
+      "type": "member",
+      "name": "Team member",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+        { "type": "text", "id": "name", "label": "Name", "default": "Full name" },
+        { "type": "text", "id": "role", "label": "Role", "default": "Job title" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Team",
+      "blocks": [
+        { "type": "member" }, { "type": "member" }, { "type": "member" }
+      ]
+    }
+  ]
+}
+{% endschema %}
