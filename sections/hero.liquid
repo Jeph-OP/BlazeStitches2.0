@@ -34,7 +34,7 @@
             <div class="slideshow__overlay" style="background-color: rgba(0, 0, 0, {{ block.settings.overlay_opacity | divided_by: 100.0 }});"></div>
           </div>
 
-          <div class="slideshow__content align-{{ block.settings.alignment }}">
+          <div class="slideshow__content align-{{ block.settings.alignment }} vpos-{{ section.settings.content_position }}">
             {%- if block.settings.subheading != blank -%}
               <p class="slideshow__subheading">{{ block.settings.subheading }}</p>
             {%- endif -%}
@@ -98,6 +98,17 @@
         { "value": "full", "label": "Full screen" }
       ],
       "default": "full"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Content vertical position",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "center"
     },
     {
       "type": "range",

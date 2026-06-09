@@ -5,7 +5,7 @@
 -%}
 
 <div class="header-wrapper">
-  <header class="header page-width" role="banner">
+  <header class="header page-width header--logo-{{ section.settings.logo_position | default: 'left' }}" role="banner">
     {%- comment -%} Mobile menu toggle {%- endcomment -%}
     <button class="header__toggle" data-mobile-toggle aria-expanded="false" aria-label="{{ 'general.accessibility.menu' | t }}">
       {% render 'icon', name: 'menu' %}
@@ -98,10 +98,34 @@
 
     {%- comment -%} Actions {%- endcomment -%}
     <div class="header__actions">
+      {%- if section.settings.show_localization and localization.available_countries.size > 1 -%}
+        {%- form 'localization', id: 'HeaderCountryForm', class: 'header-localization' -%}
+          <div class="header-localization__field">
+            <select name="country_code" data-localization-select aria-label="{{ 'general.currency.country_label' | t }}">
+              {%- for country in localization.available_countries -%}
+                <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>{{ country.iso_code }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})</option>
+              {%- endfor -%}
+            </select>
+            {% render 'icon', name: 'chevron-down' %}
+          </div>
+        {%- endform -%}
+      {%- endif -%}
+      {%- if section.settings.show_language and localization.available_languages.size > 1 -%}
+        {%- form 'localization', id: 'HeaderLangForm', class: 'header-localization' -%}
+          <div class="header-localization__field">
+            <select name="locale_code" data-localization-select aria-label="Language">
+              {%- for language in localization.available_languages -%}
+                <option value="{{ language.iso_code }}" {% if language.iso_code == localization.language.iso_code %}selected{% endif %}>{{ language.iso_code | upcase }}</option>
+              {%- endfor -%}
+            </select>
+            {% render 'icon', name: 'chevron-down' %}
+          </div>
+        {%- endform -%}
+      {%- endif -%}
       {%- if section.settings.show_search -%}
-        <a class="header__action" href="{{ routes.search_url }}" aria-label="{{ 'general.search.search' | t }}">
+        <button type="button" class="header__action" data-search-toggle aria-label="{{ 'general.search.search' | t }}" aria-expanded="false" aria-controls="SearchOverlay">
           {% render 'icon', name: 'search' %}
-        </a>
+        </button>
       {%- endif -%}
       {%- if shop.customer_accounts_enabled and section.settings.show_account -%}
         <a class="header__action" href="{{ routes.account_url }}" aria-label="Account">
@@ -145,6 +169,28 @@
   {%- endfor -%}
 </div>
 
+{%- comment -%} Search overlay {%- endcomment -%}
+{%- if section.settings.show_search -%}
+  <div class="search-overlay" id="SearchOverlay" data-search-overlay aria-hidden="true">
+    <div class="search-overlay__backdrop" data-search-close></div>
+    <div class="search-overlay__panel" role="dialog" aria-modal="true" aria-label="{{ 'general.search.search' | t }}">
+      <form action="{{ routes.search_url }}" method="get" role="search" class="search-overlay__form">
+        <span class="search-overlay__icon">{% render 'icon', name: 'search' %}</span>
+        <input type="search" name="q" class="search-overlay__input" data-search-input
+               placeholder="{{ 'general.search.placeholder' | t | default: 'Search products...' }}"
+               autocomplete="off" autocorrect="off" spellcheck="false">
+        <button type="submit" class="search-overlay__submit">{{ 'general.search.search' | t }}</button>
+        <button type="button" class="search-overlay__close" data-search-close aria-label="{{ 'general.accessibility.close' | t }}">
+          {% render 'icon', name: 'close' %}
+        </button>
+      </form>
+      <div class="search-overlay__results" data-search-results aria-live="polite"
+           data-label-viewall="{{ 'general.search.view_all_results' | t | escape }}"
+           data-label-noresults="{{ 'general.search.no_results_label' | t | escape }}"></div>
+    </div>
+  </div>
+{%- endif -%}
+
 {% schema %}
 {
   "name": "Header",
@@ -165,6 +211,16 @@
       "step": 2,
       "unit": "px",
       "default": 50
+    },
+    {
+      "type": "select",
+      "id": "logo_position",
+      "label": "Logo position",
+      "options": [
+        { "value": "left", "label": "Left (nav centered)" },
+        { "value": "center", "label": "Center (nav left)" }
+      ],
+      "default": "left"
     },
     {
       "type": "link_list",
@@ -192,6 +248,20 @@
       "type": "checkbox",
       "id": "show_account",
       "label": "Show account icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_localization",
+      "label": "Show country / currency selector",
+      "info": "Appears when your store has more than one market (Settings → Markets).",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language",
+      "label": "Show language selector",
+      "info": "Appears when your store has more than one language.",
       "default": true
     }
   ]

@@ -1,23 +1,25 @@
 {
   "current": {
-    "color_primary": "#000000",
+    "color_primary": "#121212",
     "color_secondary": "#ffffff",
     "color_border": "#e5e5e5",
-    "color_muted": "#6b6b6b",
+    "color_muted": "#6b7280",
     "font_heading": "assistant_n4",
     "font_body": "assistant_n4",
-    "font_heading_scale": 110,
+    "font_heading_scale": 105,
     "font_body_size": 16,
-    "page_width": 1300,
-    "spacing_sections": 56,
-    "button_radius": "0px"
+    "page_width": 1400,
+    "spacing_sections": 72,
+    "button_radius": "4px",
+    "cart_show_recommendations": true,
+    "cart_recommendations_title": "You may also like"
   },
   "presets": {
     "Minimal": {
-      "color_primary": "#000000",
+      "color_primary": "#121212",
       "color_secondary": "#ffffff",
       "color_border": "#e5e5e5",
-      "color_muted": "#6b6b6b"
+      "color_muted": "#6b7280"
     }
   }
 }

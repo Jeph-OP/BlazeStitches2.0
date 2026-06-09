@@ -5,6 +5,11 @@
 {%- liquid
   assign main_image = product.featured_media.preview_image
   assign first_variant = product.selected_or_first_available_variant
+  comment
+  # Second image shown on hover (the "alternate / back" shot). Falls back to none if the
+  # product only has one image, in which case the card simply shows the primary on hover.
+  endcomment
+  assign hover_image = product.images[1]
 -%}
 <div class="product-card">
   <div class="product-card__media">
@@ -17,7 +22,7 @@
     <a href="{{ product.url }}" class="product-card__media-link" aria-label="{{ product.title | escape }}">
       {%- if main_image -%}
         <img
-          class="product-card__img"
+          class="product-card__img product-card__img--primary"
           src="{{ main_image | image_url: width: 600 }}"
           srcset="{{ main_image | image_url: width: 300 }} 300w, {{ main_image | image_url: width: 600 }} 600w, {{ main_image | image_url: width: 900 }} 900w"
           sizes="(max-width: 749px) 50vw, 25vw"
@@ -25,10 +30,25 @@
           width="{{ main_image.width }}"
           height="{{ main_image.height }}"
           loading="lazy">
+        {%- if hover_image -%}
+          <img
+            class="product-card__img product-card__img--secondary"
+            src="{{ hover_image | image_url: width: 600 }}"
+            srcset="{{ hover_image | image_url: width: 300 }} 300w, {{ hover_image | image_url: width: 600 }} 600w, {{ hover_image | image_url: width: 900 }} 900w"
+            sizes="(max-width: 749px) 50vw, 25vw"
+            alt="{{ hover_image.alt | escape | default: main_image.alt | escape }}"
+            width="{{ hover_image.width }}"
+            height="{{ hover_image.height }}"
+            loading="lazy"
+            aria-hidden="true">
+        {%- endif -%}
       {%- else -%}
         {% render 'placeholder' %}
       {%- endif -%}
     </a>
+    {%- if product.available -%}
+      <button type="button" class="product-card__quickview" data-quick-view="{{ product.handle }}">{{ 'products.product.quick_view' | t | default: 'Quick view' }}</button>
+    {%- endif -%}
   </div>
 
   <div class="product-card__info">

@@ -7,6 +7,16 @@
     <link rel="canonical" href="{{ canonical_url }}">
     <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
 
+    {%- comment -%}
+      Inter is the primary UI face (matches the reference aesthetic). It is not in
+      Shopify's font_picker library, so it is loaded here from Google Fonts and set
+      as the first family in css-variables.liquid. The font_picker font still loads
+      below as a graceful fallback / editor-configurable option.
+    {%- endcomment -%}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
     {%- if settings.favicon != blank -%}
       <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
       <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
@@ -53,6 +63,9 @@
     </main>
 
     {% sections 'footer-group' %}
+
+    {% render 'cart-drawer' %}
+    {% render 'quick-view' %}
 
     <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
   </body>

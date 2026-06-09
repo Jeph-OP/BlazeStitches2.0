@@ -61,6 +61,25 @@
       {%- endif -%}
     </div>
 
+    {%- comment -%} Country / currency selector {%- endcomment -%}
+    {%- if section.settings.show_country_selector and localization.available_countries.size > 1 -%}
+      <div class="footer__localization">
+        {%- form 'localization', id: 'FooterCountryForm', class: 'localization-form' -%}
+          <label class="footer__col-title" for="FooterCountrySelect">{{ 'general.currency.country_label' | t | default: 'Country / region' }}</label>
+          <div class="localization-form__select">
+            {% render 'icon', name: 'chevron-down' %}
+            <select name="country_code" id="FooterCountrySelect" data-localization-select>
+              {%- for country in localization.available_countries -%}
+                <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>
+                  {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+                </option>
+              {%- endfor -%}
+            </select>
+          </div>
+        {%- endform -%}
+      </div>
+    {%- endif -%}
+
     <div class="footer__bottom">
       <div class="footer__copyright">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. {{ 'sections.footer.copyright' | t }}</div>
 
@@ -102,6 +121,8 @@
     { "type": "textarea", "id": "newsletter_text", "label": "Newsletter text", "default": "Sign up for new arrivals and exclusive offers." },
     { "type": "header", "content": "Payment" },
     { "type": "checkbox", "id": "show_payment_icons", "label": "Show payment icons", "default": true },
+    { "type": "header", "content": "Localization" },
+    { "type": "checkbox", "id": "show_country_selector", "label": "Show country / currency selector", "info": "Appears when your store has more than one market/country (Settings → Markets).", "default": true },
     { "type": "header", "content": "Bottom bar" },
     { "type": "link_list", "id": "utility_menu", "label": "Utility menu", "info": "Small links in the bottom bar, e.g. Privacy Policy and Terms & Conditions. Create the menu under Navigation." }
   ],

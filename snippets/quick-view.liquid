@@ -1,0 +1,22 @@
+{%- comment -%}
+  Quick-view modal shell. Rendered once site-wide in theme.liquid.
+  Filled client-side by initQuickView() in global.js from /products/{handle}.js.
+{%- endcomment -%}
+<div class="quick-view" data-quick-view-modal aria-hidden="true"
+     data-money-format="{{ shop.money_format | escape }}"
+     data-label-add="{{ 'products.product.add_to_cart' | t | escape }}"
+     data-label-soldout="{{ 'products.product.sold_out' | t | escape }}"
+     data-label-adding="{{ 'products.product.adding' | t | escape }}"
+     data-label-loading="{{ 'products.product.loading' | t | escape }}"
+     data-label-error="{{ 'products.product.load_error' | t | escape }}"
+     data-label-details="{{ 'products.product.view_full_details' | t | escape }}">
+  <div class="quick-view__backdrop" data-quick-view-close></div>
+  <div class="quick-view__dialog" role="dialog" aria-modal="true" aria-label="{{ 'products.product.quick_view' | t | default: 'Quick view' }}">
+    <button type="button" class="quick-view__close" data-quick-view-close aria-label="{{ 'general.accessibility.close' | t }}">
+      {% render 'icon', name: 'close' %}
+    </button>
+    <div class="quick-view__content" data-quick-view-content>
+      <div class="quick-view__loading">{{ 'general.search.search' | t | default: 'Loading' }}…</div>
+    </div>
+  </div>
+</div>

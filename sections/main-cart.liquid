@@ -4,6 +4,33 @@
     <h1 class="cart-page__title">{{ 'cart.general.title' | t }}</h1>
 
     {%- if cart.item_count > 0 -%}
+      {%- if section.settings.show_shipping_bar and section.settings.free_shipping_threshold > 0 -%}
+        {%- liquid
+          assign threshold = section.settings.free_shipping_threshold | times: 100
+          assign remaining = threshold | minus: cart.total_price
+          assign pct = cart.total_price | times: 100.0 | divided_by: threshold
+          if pct > 100
+            assign pct = 100
+          endif
+        -%}
+        <div class="shipping-bar" data-shipping-bar
+             data-threshold="{{ threshold }}"
+             data-prefix="{{ section.settings.shipping_bar_prefix | escape }}"
+             data-suffix="{{ section.settings.shipping_bar_suffix | escape }}"
+             data-success="{{ section.settings.shipping_bar_success | escape }}">
+          <p class="shipping-bar__msg" data-shipping-msg>
+            {%- if remaining > 0 -%}
+              {{ section.settings.shipping_bar_prefix }} <strong>{{ remaining | money }}</strong> {{ section.settings.shipping_bar_suffix }}
+            {%- else -%}
+              {{ section.settings.shipping_bar_success }}
+            {%- endif -%}
+          </p>
+          <div class="shipping-bar__track">
+            <span class="shipping-bar__fill" data-shipping-fill style="width: {{ pct }}%;"></span>
+          </div>
+        </div>
+      {%- endif -%}
+
       <form action="{{ routes.cart_url }}" method="post" novalidate class="cart-layout"
             data-cart-form data-money-format="{{ shop.money_format | escape }}">
         <div class="cart-items">
@@ -74,6 +101,13 @@
 {
   "name": "Cart",
   "tag": "section",
-  "settings": []
+  "settings": [
+    { "type": "header", "content": "Free shipping bar" },
+    { "type": "checkbox", "id": "show_shipping_bar", "label": "Show free-shipping progress bar", "default": true },
+    { "type": "number", "id": "free_shipping_threshold", "label": "Free shipping threshold", "info": "In your store currency (e.g. 75000). Set 0 to hide.", "default": 75000 },
+    { "type": "text", "id": "shipping_bar_prefix", "label": "Message prefix", "default": "You're only" },
+    { "type": "text", "id": "shipping_bar_suffix", "label": "Message suffix", "default": "away from free shipping!" },
+    { "type": "text", "id": "shipping_bar_success", "label": "Success message", "default": "🎉 You've unlocked free shipping!" }
+  ]
 }
 {% endschema %}

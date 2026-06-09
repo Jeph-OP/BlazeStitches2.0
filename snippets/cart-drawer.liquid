@@ -1,0 +1,70 @@
+{%- comment -%}
+  Slide-out cart drawer. Rendered once in theme.liquid so it is available site-wide.
+  The item list is rendered client-side by initCartDrawer() in global.js from /cart.js.
+{%- endcomment -%}
+<div class="cart-drawer" data-cart-drawer aria-hidden="true"
+     data-money-format="{{ shop.money_format | escape }}"
+     data-collections-url="{{ routes.all_products_collection_url }}"
+     data-recommendations="{% if settings.cart_show_recommendations %}true{% else %}false{% endif %}"
+     data-label-empty="{{ 'cart.general.empty' | t | escape }}"
+     data-label-continue="{{ 'cart.general.continue_shopping' | t | escape }}"
+     data-label-remove="{{ 'cart.general.remove' | t | escape }}"
+     data-label-adding="{{ 'products.product.adding' | t | escape }}"
+     data-label-recommendations="{{ settings.cart_recommendations_title | escape }}">
+  <div class="cart-drawer__backdrop" data-cart-drawer-close></div>
+  <aside class="cart-drawer__panel" role="dialog" aria-modal="true" aria-label="{{ 'cart.general.title' | t }}">
+    <header class="cart-drawer__head">
+      <h2 class="cart-drawer__title">{{ 'cart.general.title' | t }}</h2>
+      <button type="button" class="cart-drawer__close" data-cart-drawer-close aria-label="{{ 'general.accessibility.close' | t }}">
+        {% render 'icon', name: 'close' %}
+      </button>
+    </header>
+
+    <div class="cart-drawer__body" data-cart-drawer-body aria-live="polite">
+      {%- comment -%} Initial server-rendered state (kept in sync client-side afterwards) {%- endcomment -%}
+      {%- if cart.item_count > 0 -%}
+        {%- for item in cart.items -%}
+          <div class="cart-drawer__item" data-drawer-line="{{ forloop.index }}">
+            <a href="{{ item.url }}" class="cart-drawer__item-media">
+              {%- if item.image -%}
+                <img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}" loading="lazy" width="80" height="100">
+              {%- endif -%}
+            </a>
+            <div class="cart-drawer__item-info">
+              <a href="{{ item.url }}" class="cart-drawer__item-title">{{ item.product.title }}</a>
+              {%- unless item.product.has_only_default_variant -%}
+                <div class="cart-drawer__item-variant">{{ item.variant.title }}</div>
+              {%- endunless -%}
+              <div class="cart-drawer__item-bottom">
+                <div class="cart-drawer__qty">
+                  <button type="button" data-drawer-qty="-1" aria-label="Decrease quantity">−</button>
+                  <span>{{ item.quantity }}</span>
+                  <button type="button" data-drawer-qty="1" aria-label="Increase quantity">+</button>
+                </div>
+                <span class="cart-drawer__item-price">{{ item.final_line_price | money }}</span>
+              </div>
+              <button type="button" class="cart-drawer__item-remove" data-drawer-remove>{{ 'cart.general.remove' | t }}</button>
+            </div>
+          </div>
+        {%- endfor -%}
+      {%- else -%}
+        <div class="cart-drawer__empty">
+          <p>{{ 'cart.general.empty' | t }}</p>
+          <a class="btn btn--outline" href="{{ routes.all_products_collection_url }}" data-cart-drawer-close>{{ 'cart.general.continue_shopping' | t }}</a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <footer class="cart-drawer__foot" data-cart-drawer-foot {% if cart.item_count == 0 %}hidden{% endif %}>
+      <div class="cart-drawer__subtotal">
+        <span>{{ 'cart.general.subtotal' | t }}</span>
+        <span data-cart-drawer-subtotal>{{ cart.total_price | money }}</span>
+      </div>
+      <p class="cart-drawer__note">{{ 'cart.general.taxes_and_shipping_at_checkout' | t }}</p>
+      <form action="{{ routes.cart_url }}" method="post">
+        <button type="submit" name="checkout" class="btn btn--full">{{ 'cart.general.checkout' | t }}</button>
+      </form>
+      <a href="{{ routes.cart_url }}" class="cart-drawer__view">{{ 'cart.general.view_cart' | t | default: 'View cart' }}</a>
+    </footer>
+  </aside>
+</div>

@@ -1,8 +1,8 @@
 [
   {
     "name": "theme_info",
-    "theme_name": "Minimal",
-    "theme_version": "1.0.0",
+    "theme_name": "BlazeStitches",
+    "theme_version": "1.1.0",
     "theme_author": "Custom",
     "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
     "theme_support_url": "https://help.shopify.com/"
@@ -26,7 +26,7 @@
         "id": "color_primary",
         "label": "Primary color",
         "info": "Text, buttons and accents",
-        "default": "#000000"
+        "default": "#121212"
       },
       {
         "type": "color",
@@ -45,7 +45,7 @@
         "type": "color",
         "id": "color_muted",
         "label": "Muted text",
-        "default": "#6b6b6b"
+        "default": "#6b7280"
       }
     ]
   },
@@ -72,7 +72,7 @@
         "max": 150,
         "step": 5,
         "unit": "%",
-        "default": 110
+        "default": 105
       },
       {
         "type": "range",
@@ -97,7 +97,7 @@
         "max": 1600,
         "step": 20,
         "unit": "px",
-        "default": 1300
+        "default": 1400
       },
       {
         "type": "range",
@@ -107,7 +107,7 @@
         "max": 100,
         "step": 4,
         "unit": "px",
-        "default": 56
+        "default": 72
       },
       {
         "type": "select",
@@ -118,7 +118,25 @@
           { "value": "4px", "label": "Slightly rounded" },
           { "value": "999px", "label": "Pill" }
         ],
-        "default": "0px"
+        "default": "4px"
+      }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "cart_show_recommendations",
+        "label": "Show \"You may also like\" in cart drawer",
+        "info": "Product recommendations require the free Shopify Search & Discovery app.",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "cart_recommendations_title",
+        "label": "Recommendations heading",
+        "default": "You may also like"
       }
     ]
   }

@@ -5,6 +5,12 @@
       "subtext": "The page you were looking for does not exist.",
       "link": "Continue shopping"
     },
+    "currency": {
+      "country_label": "Country / region"
+    },
+    "breadcrumb": {
+      "home": "Home"
+    },
     "search": {
       "search": "Search",
       "placeholder": "Search our store",
@@ -13,7 +19,9 @@
         "other": "{{ count }} results"
       },
       "no_results": "No results found for “{{ terms }}”.",
-      "results_for": "Search results for “{{ terms }}”"
+      "results_for": "Search results for “{{ terms }}”",
+      "no_results_label": "No results found",
+      "view_all_results": "View all results"
     },
     "newsletter_form": {
       "email_placeholder": "Email address",
@@ -44,7 +52,11 @@
       "quantity": "Quantity",
       "vendor": "Vendor",
       "view_full_details": "View full details",
-      "choose_options": "Choose options"
+      "choose_options": "Choose options",
+      "quick_view": "Quick view",
+      "adding": "Adding…",
+      "loading": "Loading…",
+      "load_error": "Could not load product."
     },
     "facets": {
       "sort_by_label": "Sort by",
@@ -56,6 +68,7 @@
       "title": "Your cart",
       "empty": "Your cart is empty",
       "continue_shopping": "Continue shopping",
+      "view_cart": "View cart",
       "subtotal": "Subtotal",
       "checkout": "Check out",
       "remove": "Remove",

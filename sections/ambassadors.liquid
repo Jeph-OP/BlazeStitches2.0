@@ -1,0 +1,83 @@
+{%- comment -%} Ambassadors / brand collaborations — portrait cards with name, role and quote {%- endcomment -%}
+<div class="ambassadors section-spacing">
+  <div class="page-width">
+    {%- if section.settings.title != blank or section.settings.subtitle != blank -%}
+      <div class="section-heading">
+        {%- if section.settings.title != blank -%}
+          <h2 class="section-heading__title">{{ section.settings.title }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subtitle != blank -%}
+          <p class="section-heading__subtitle">{{ section.settings.subtitle }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="ambassadors__grid" style="--amb-cols: {{ section.settings.columns }};">
+      {%- for block in section.blocks -%}
+        {%- capture amb_inner -%}
+          <div class="ambassador-card__media">
+            {%- if block.settings.image != blank -%}
+              <img src="{{ block.settings.image | image_url: width: 700 }}"
+                   srcset="{{ block.settings.image | image_url: width: 350 }} 350w, {{ block.settings.image | image_url: width: 700 }} 700w"
+                   sizes="(max-width: 749px) 50vw, 25vw"
+                   alt="{{ block.settings.image.alt | escape | default: block.settings.name }}"
+                   width="{{ block.settings.image.width }}" height="{{ block.settings.image.height }}" loading="lazy">
+            {%- else -%}
+              {% render 'placeholder' %}
+            {%- endif -%}
+          </div>
+          {%- if block.settings.quote != blank -%}
+            <p class="ambassador-card__quote">“{{ block.settings.quote }}”</p>
+          {%- endif -%}
+          {%- if block.settings.name != blank -%}
+            <p class="ambassador-card__name">{{ block.settings.name }}</p>
+          {%- endif -%}
+          {%- if block.settings.role != blank -%}
+            <p class="ambassador-card__role">{{ block.settings.role }}</p>
+          {%- endif -%}
+        {%- endcapture -%}
+        {%- if block.settings.link != blank -%}
+          <a href="{{ block.settings.link }}" class="ambassador-card" {{ block.shopify_attributes }}>{{ amb_inner }}</a>
+        {%- else -%}
+          <div class="ambassador-card" {{ block.shopify_attributes }}>{{ amb_inner }}</div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Ambassadors",
+  "tag": "section",
+  "class": "section-ambassadors",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Worn by the best" },
+    { "type": "text", "id": "subtitle", "label": "Subheading", "default": "The people and partners who wear us" },
+    { "type": "range", "id": "columns", "label": "Columns (desktop)", "min": 2, "max": 4, "step": 1, "default": 3 }
+  ],
+  "blocks": [
+    {
+      "type": "ambassador",
+      "name": "Ambassador",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Portrait image" },
+        { "type": "text", "id": "name", "label": "Name", "default": "Full name" },
+        { "type": "text", "id": "role", "label": "Role / title", "default": "Partner" },
+        { "type": "textarea", "id": "quote", "label": "Short quote" },
+        { "type": "url", "id": "link", "label": "Link (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ambassadors",
+      "blocks": [
+        { "type": "ambassador" },
+        { "type": "ambassador" },
+        { "type": "ambassador" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -13,16 +13,21 @@
       "settings": {
         "show_bar": true,
         "sticky": true,
-        "rotate_speed": 5
+        "rotate_speed": 5,
+        "bg_color": "#16224d",
+        "text_color": "#ffffff"
       }
     },
     "header": {
       "type": "header",
       "settings": {
+        "logo_position": "left",
         "menu": "main-menu",
         "mega_min_children": 2,
         "show_search": true,
         "show_account": true,
+        "show_localization": true,
+        "show_language": true,
         "logo_height": 50
       }
     }

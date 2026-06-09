@@ -6,6 +6,23 @@
 
 <div class="product-page section-spacing">
   <div class="page-width">
+    {%- if section.settings.show_breadcrumb -%}
+      {%- liquid
+        assign bc_collection = product.collections.first
+        if collection
+          assign bc_collection = collection
+        endif
+      -%}
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">{{ 'general.breadcrumb.home' | t | default: 'Home' }}</a>
+        {%- if bc_collection != blank -%}
+          <span class="breadcrumb__sep" aria-hidden="true">/</span>
+          <a href="{{ bc_collection.url }}">{{ bc_collection.title }}</a>
+        {%- endif -%}
+        <span class="breadcrumb__sep" aria-hidden="true">/</span>
+        <span class="breadcrumb__current">{{ product.title }}</span>
+      </nav>
+    {%- endif -%}
     <div class="product">
 
       {%- comment -%} ============ LEFT: Gallery ============ {%- endcomment -%}
@@ -235,6 +252,9 @@
                   {%- endfor -%}
                 </div>
 
+              {%- when '@app' -%}
+                {% render block %}
+
             {%- endcase -%}
           {%- endfor -%}
         {%- endform -%}
@@ -324,9 +344,12 @@
         { "type": "text", "id": "tab_3_title", "label": "Tab 3 title", "default": "FAQ" },
         { "type": "richtext", "id": "tab_3_content", "label": "Tab 3 content", "default": "<p><strong>How do I find my size?</strong><br>See our size guide for detailed measurements.</p>" }
       ]
-    }
+    },
+    { "type": "@app" }
   ],
-  "settings": [],
+  "settings": [
+    { "type": "checkbox", "id": "show_breadcrumb", "label": "Show breadcrumb", "default": true }
+  ],
   "presets": [
     {
       "name": "Product information",

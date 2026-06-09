@@ -1,0 +1,95 @@
+{%- comment -%} Collection list — "Shop by category" image grid {%- endcomment -%}
+<div class="collection-list section-spacing">
+  <div class="page-width">
+    {%- if section.settings.title != blank or section.settings.subtitle != blank -%}
+      <div class="section-heading">
+        {%- if section.settings.title != blank -%}
+          <h2 class="section-heading__title">{{ section.settings.title }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subtitle != blank -%}
+          <p class="section-heading__subtitle">{{ section.settings.subtitle }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="collection-list__grid" style="--cl-cols: {{ section.settings.columns }};">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign coll = collections[block.settings.collection]
+          assign card_image = block.settings.image
+          if card_image == blank and coll != blank
+            assign card_image = coll.featured_image
+          endif
+          assign card_title = block.settings.title
+          if card_title == blank and coll != blank
+            assign card_title = coll.title
+          endif
+          assign card_link = block.settings.link
+          if card_link == blank and coll != blank
+            assign card_link = coll.url
+          endif
+        -%}
+        <a class="collection-card" href="{{ card_link | default: '#' }}" {{ block.shopify_attributes }}>
+          <div class="collection-card__media">
+            {%- if card_image != blank -%}
+              <img src="{{ card_image | image_url: width: 800 }}"
+                   srcset="{{ card_image | image_url: width: 400 }} 400w, {{ card_image | image_url: width: 800 }} 800w"
+                   sizes="(max-width: 749px) 50vw, {{ 100 | divided_by: section.settings.columns }}vw"
+                   alt="{{ card_image.alt | escape | default: card_title }}"
+                   width="{{ card_image.width }}" height="{{ card_image.height }}" loading="lazy">
+            {%- else -%}
+              {% render 'placeholder' %}
+            {%- endif -%}
+            <span class="collection-card__overlay"></span>
+            <span class="collection-card__label">
+              <span class="collection-card__title">{{ card_title | default: 'Collection' }}</span>
+              {%- if block.settings.show_cta -%}
+                <span class="collection-card__cta">{{ block.settings.cta_label | default: 'Shop now' }}</span>
+              {%- endif -%}
+            </span>
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection list",
+  "tag": "section",
+  "class": "section-collection-list",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Shop by category" },
+    { "type": "text", "id": "subtitle", "label": "Subheading", "default": "Find your perfect fit" },
+    {
+      "type": "range", "id": "columns", "label": "Columns (desktop)",
+      "min": 2, "max": 5, "step": 1, "default": 3
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Image override (optional)" },
+        { "type": "text", "id": "title", "label": "Title override (optional)" },
+        { "type": "url", "id": "link", "label": "Link override (optional)" },
+        { "type": "checkbox", "id": "show_cta", "label": "Show call-to-action label", "default": true },
+        { "type": "text", "id": "cta_label", "label": "Call-to-action label", "default": "Shop now" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection list",
+      "blocks": [
+        { "type": "category" },
+        { "type": "category" },
+        { "type": "category" }
+      ]
+    }
+  ]
+}
+{% endschema %}
